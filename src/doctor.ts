@@ -2,7 +2,7 @@ import axios from "axios";
 
 import { buildTargets } from "./clients.js";
 import { readApiKey } from "./credentials.js";
-import { packageVersion, USER_AGENT } from "./helpers.js";
+import { packageVersion, USER_AGENT } from "./package-info.js";
 import { LOG_PATH, readLogTail } from "./logger.js";
 import { telemetryStatus } from "./telemetry.js";
 

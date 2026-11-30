@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { ToolDef } from "./tool-def.js";
 
 export const LEGACY_CANVAS_URI = "ui://omnidim/workflow-canvas";
 
@@ -10,23 +11,17 @@ const SHOW_WORKFLOW_DESCRIPTION = `Show a workflow to the user as an interactive
 
 (Tags: Workflows)`;
 
-interface ToolDef {
-    name: string;
-    description: string;
-    inputSchema: any;
-    executionParameters: Array<{ name: string; in: string }>;
-}
-
-export function addShowWorkflow<T extends ToolDef>(map: Map<string, T>): void {
+export function addShowWorkflow(map: Map<string, ToolDef>): void {
     const get = map.get("getWorkflow");
-    if (!get) return;
+    const workflowId = get?.inputSchema.properties?.workflow_id;
+    if (!get || !workflowId) return;
     map.set("showWorkflow", {
         ...get,
         name: "showWorkflow",
         description: SHOW_WORKFLOW_DESCRIPTION,
         inputSchema: {
             type: "object",
-            properties: { workflow_id: get.inputSchema.properties.workflow_id },
+            properties: { workflow_id: workflowId },
             required: ["workflow_id"],
         },
         executionParameters: get.executionParameters.filter((p) => p.name === "workflow_id"),
@@ -35,11 +30,20 @@ export function addShowWorkflow<T extends ToolDef>(map: Map<string, T>): void {
 
 interface ToolResult { isError?: boolean; content?: Array<{ type: string; text?: string }>; }
 
-export function readWorkflow(result: ToolResult): { workflow: any; workflowId: number | null; issues: any[]; error: string | null } {
+interface WorkflowReply {
+    workflow?: WorkflowReply;
+    id?: unknown;
+    workflow_id?: unknown;
+    draft?: unknown;
+    issues?: { errors?: unknown };
+    errors?: unknown;
+}
+
+export function readWorkflow(result: ToolResult): { workflow: WorkflowReply | null; workflowId: number | null; issues: unknown[]; error: string | null } {
     const text = (result.content || []).filter((c) => c.type === "text").map((c) => c.text || "").join("\n");
     if (result.isError) return { workflow: null, workflowId: null, issues: [], error: text };
     const body = text.startsWith("API Response") ? text.slice(text.indexOf("\n") + 1) : text;
-    let data: any;
+    let data: WorkflowReply | null;
     try { data = JSON.parse(body); } catch { return { workflow: null, workflowId: null, issues: [], error: text }; }
     const wf = data && (data.workflow || data);
     const id = wf && (wf.id ?? wf.workflow_id);
@@ -49,7 +53,7 @@ export function readWorkflow(result: ToolResult): { workflow: any; workflowId: n
     return { workflow: wf && wf.draft ? wf : null, workflowId, issues, error: null };
 }
 
-export function editArgs(workflowId: number, revision: string, ops: any[]): Record<string, unknown> {
+export function editArgs(workflowId: number, revision: string, ops: unknown[]): Record<string, unknown> {
     return { workflow_id: workflowId, revision, ops, requestBody: { revision, ops } };
 }
 

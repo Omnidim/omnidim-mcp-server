@@ -3,7 +3,10 @@
  * OmniDimension MCP server.
  */
 import { readApiKey } from "./credentials.js";
-import { isInteractive, printInteractiveHelp, requestIdNote, startupBanner, trimLargeResponse, USER_AGENT } from "./helpers.js";
+import { isInteractive, printInteractiveHelp, startupBanner } from "./banner.js";
+import { USER_AGENT } from "./package-info.js";
+import { trimLargeResponse } from "./response-trim.js";
+import { requestIdNote } from "./tool-errors.js";
 import { beginSession, emitSessionCrash, emitSessionEnd, endSession, recordToolError, recordToolResult } from "./telemetry.js";
 import { READ_GUIDE_INSTRUCTION, addGuideTool, callGuideTool, isGuideTool, registerProcedures } from "./procedures.js";
 import { keepReadOnlyTools, readOnlyMode, toolAnnotations } from "./tool-annotations.js";

@@ -3,7 +3,8 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { randomUUID } from "node:crypto";
 
-import { classifyToolError, packageVersion } from "./helpers.js";
+import { packageVersion } from "./package-info.js";
+import { classifyToolError } from "./tool-errors.js";
 import { appendLog } from "./logger.js";
 import { isNetworkError, unlessFsError } from "./expected-errors.js";
 

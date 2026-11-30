@@ -1,10 +1,11 @@
-import { USER_AGENT } from "./helpers.js";
+import { USER_AGENT } from "./package-info.js";
+import type { JsonSchema, ToolDef } from "./tool-def.js";
 
 const DOCS_ORIGIN = "https://docs.omnidim.io";
 const MAX_DOC_CHARS = 25_000;
 const DOC_PATH_RE = /^\/docs(\/(?!\.{1,2}(\/|$))[A-Za-z0-9._-]+)*\/?$/;
 
-const DOCS_TOOLS = [
+const DOCS_TOOLS: { name: string; description: string; inputSchema: JsonSchema }[] = [
     {
         name: "searchDocs",
         description:
@@ -41,7 +42,7 @@ export function isDocsTool(name: string): boolean {
     return NAMES.has(name);
 }
 
-export function addDocsTools(map: Map<string, any>): void {
+export function addDocsTools(map: Map<string, ToolDef>): void {
     for (const t of DOCS_TOOLS) {
         map.set(t.name, { ...t, method: "get", pathTemplate: "", executionParameters: [], securityRequirements: [] });
     }
