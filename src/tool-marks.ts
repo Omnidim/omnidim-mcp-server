@@ -117,7 +117,7 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "openWorldHint": true
   },
   "createChatSession": {
-    "title": "Start a test chat with an agent",
+    "title": "Start a chat with an agent",
     "readOnlyHint": false,
     "destructiveHint": false,
     "openWorldHint": false
@@ -236,7 +236,7 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "openWorldHint": false
   },
   "endChatSession": {
-    "title": "End a test chat",
+    "title": "End a chat",
     "readOnlyHint": false,
     "destructiveHint": false,
     "openWorldHint": false
@@ -282,7 +282,7 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "openWorldHint": false
   },
   "getChatSession": {
-    "title": "Get a test chat's record",
+    "title": "Get a chat's record",
     "readOnlyHint": true,
     "openWorldHint": false
   },
@@ -619,7 +619,7 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "openWorldHint": false
   },
   "sendChatMessage": {
-    "title": "Send a message in a test chat",
+    "title": "Send a message in a chat",
     "readOnlyHint": false,
     "destructiveHint": false,
     "openWorldHint": false

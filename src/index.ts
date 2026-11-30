@@ -115,27 +115,51 @@ see "Connect the client and talk" below the request details.
     name: "createChatSession",
     description: `Open a text chat with an agent and get its greeting. Then send messages
 with Send chat message, and call End chat session when you are done.
+A session with no message for 30 minutes ends on its own.
 
-Only \`test\` mode is supported. A test chat:
+Call this from your server: your API key must never reach a browser
+or app. [Add a chat agent to any website or app](/docs/chat-api)
+walks through the whole flow.
+
+A \`live\` chat is for your customers:
+
+- talks to the agent as you last published it;
+- runs the agent's tools for real (\`tool_results\` is refused). Its end
+  call and transfer tools end the chat; a transfer reports the number
+  in \`transferred_to\` and connects nobody, so route the customer
+  yourself;
+- is listed under the \`API-Chat\` channel in Call Logs;
+- runs post-call analysis and the agent's post-call actions
+  (webhooks, email, connected apps), as a call does.
+
+A \`test\` chat (the default) is for checking an agent:
 
 - talks to the agent as you last edited it, so you can fix the agent
   and test again before you publish;
 - never runs the agent's tools. Each tool returns what you set in
   \`tool_results\`, or \`{"status": "ok", "data": {}}\` when you set
-  nothing. Ending the chat is the only tool that runs;
+  nothing. The end call and transfer tools still run, so you see the
+  agent end or transfer the chat;
 - is listed under the \`MCP-Test\` channel, apart from your real chats;
 - runs post-call analysis to extract variables, and sends nothing to
   your webhooks, email or connected apps;
-- is charged per agent reply as a chat message ($0.006 by default), the
-  greeting included, when the chat ends. A balance too low for one reply is
-  refused with \`insufficient_balance\`.
+
+Each agent reply is billed as a chat message, paid from your balance
+before the agent answers (see [Chat API](/docs/chat-api#cost)). A
+balance too low for one more reply is refused with
+\`insufficient_balance\`. A session ends after 100 agent replies.
+
+A test chat's response also has a \`briefing\`: the agent's tools with
+their exact names and parameters (key \`tool_results\` by these names),
+and the dynamic variables its prompt expects, with the ones you did not
+pass in \`custom_variables\`.
 
 To test an agent well, play one caller goal per chat. Judge the agent
 on the tools it called and their arguments (\`tool_calls\`) and on the
 final record, not only on what it said.
 
 (Tags: Chat Sessions)`,
-    inputSchema: {"type":"object","properties":{"requestBody":{"type":"object","required":["agent_id"],"properties":{"agent_id":{"type":"number","description":"ID of the agent to chat with."},"mode":{"type":"string","default":"test","enum":["test"],"description":"The session mode. Only `test` is supported."},"custom_variables":{"type":"object","additionalProperties":true,"description":"Variables that personalize the conversation, as on a call."},"tool_results":{"type":"object","additionalProperties":true,"description":"What each of the agent's tools returns in this test chat, keyed by\ntool name. The agent sees the value as the tool's result. Script a\nfailure as `{\"status\": \"error\", \"error\": \"<short_code>\"}`. A tool you\nleave out returns `{\"status\": \"ok\", \"data\": {}}`.\n"}},"description":"The JSON request body."}},"required":["requestBody"]},
+    inputSchema: {"type":"object","properties":{"requestBody":{"type":"object","required":["agent_id"],"properties":{"agent_id":{"type":"number","description":"ID of the agent to chat with."},"mode":{"type":"string","default":"test","enum":["live","test"],"description":"`live` for your customers (real tools and post-call actions), `test` to check the agent (scripted tools, nothing delivered)."},"custom_variables":{"type":"object","additionalProperties":true,"description":"Variables that personalize the conversation, as on a call."},"tool_results":{"type":"object","additionalProperties":true,"description":"Test chats only. What each of the agent's tools returns, keyed by\ntool name. The agent sees the value as the tool's result. Script a\nfailure as `{\"status\": \"error\", \"error\": \"<short_code>\"}`. A tool you\nleave out returns `{\"status\": \"ok\", \"data\": {}}`.\n"}},"description":"The JSON request body."}},"required":["requestBody"]},
     method: "post",
     pathTemplate: "/chat/sessions/create",
     executionParameters: [],
@@ -146,13 +170,23 @@ final record, not only on what it said.
   }],
   ["sendChatMessage", {
     name: "sendChatMessage",
-    description: `Send one message as the caller and get the agent's reply, plus the
+    description: `Send one message as the customer and get the agent's reply, plus the
 tools it called on this turn with their arguments and results.
-\`tool_results\` here applies to this turn only, on top of the ones set
-when the session was created; use it to make a tool fail on one turn.
+
+The agent can close the chat itself, as on a call: with its end call
+tool (\`end_call\`) when the conversation is done, or its transfer tool
+(\`transfer_call\`) when the customer must go to a person, in which case
+it tells them the number. The response then has \`status: ended\`,
+\`ended_by\`, \`transferred_to\` and the whole \`transcript\`. The chat is
+already saved: show the reply and stop. Both tools follow the agent's
+own end call and transfer settings.
+
+In a test chat, \`tool_results\` here applies to this turn only, on top
+of the ones set when the session was created; use it to make a tool
+fail on one turn. A live chat refuses \`tool_results\`.
 
 (Tags: Chat Sessions)`,
-    inputSchema: {"type":"object","properties":{"session_id":{"type":"number","description":"The `session_id` from Create chat session."},"requestBody":{"type":"object","required":["message"],"properties":{"message":{"type":"string","description":"What the caller says."},"tool_results":{"type":"object","additionalProperties":true,"description":"What each of the agent's tools returns in this test chat, keyed by\ntool name. The agent sees the value as the tool's result. Script a\nfailure as `{\"status\": \"error\", \"error\": \"<short_code>\"}`. A tool you\nleave out returns `{\"status\": \"ok\", \"data\": {}}`.\n"}},"description":"The JSON request body."}},"required":["session_id","requestBody"]},
+    inputSchema: {"type":"object","properties":{"session_id":{"type":"number","description":"The `session_id` from Create chat session."},"requestBody":{"type":"object","required":["message"],"properties":{"message":{"type":"string","description":"What the caller says."},"tool_results":{"type":"object","additionalProperties":true,"description":"Test chats only. What each of the agent's tools returns, keyed by\ntool name. The agent sees the value as the tool's result. Script a\nfailure as `{\"status\": \"error\", \"error\": \"<short_code>\"}`. A tool you\nleave out returns `{\"status\": \"ok\", \"data\": {}}`.\n"}},"description":"The JSON request body."}},"required":["session_id","requestBody"]},
     method: "post",
     pathTemplate: "/chat/sessions/{session_id}/message",
     executionParameters: [{"name":"session_id","in":"path"}],
@@ -163,8 +197,9 @@ when the session was created; use it to make a tool fail on one turn.
   }],
   ["endChatSession", {
     name: "endChatSession",
-    description: `Save the chat and start post-call analysis. Ending a chat twice is
-harmless. Then call Get chat session until \`analysis_status\` is
+    description: `Save the chat and start post-call analysis (and, in a live chat, the
+agent's post-call actions). Ending a chat twice is harmless. A session
+with no message for 30 minutes is ended for you. Then call Get chat session until \`analysis_status\` is
 \`done\` to read the full record.
 
 (Tags: Chat Sessions)`,
