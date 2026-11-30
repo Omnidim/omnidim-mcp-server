@@ -111,6 +111,89 @@ see "Connect the client and talk" below the request details.
     tags: ["Sessions"],
     deprecated: false
   }],
+  ["createChatSession", {
+    name: "createChatSession",
+    description: `Open a text chat with an agent and get its greeting. Then send messages
+with Send chat message, and call End chat session when you are done.
+
+Only \`test\` mode is supported. A test chat:
+
+- talks to the agent as you last edited it, so you can fix the agent
+  and test again before you publish;
+- never runs the agent's tools. Each tool returns what you set in
+  \`tool_results\`, or \`{"status": "ok", "data": {}}\` when you set
+  nothing. Ending the chat is the only tool that runs;
+- is listed under the \`MCP-Test\` channel, apart from your real chats;
+- runs post-call analysis to extract variables, and sends nothing to
+  your webhooks, email or connected apps;
+- is charged per agent reply as a chat message ($0.006 by default), the
+  greeting included, when the chat ends. A balance too low for one reply is
+  refused with \`insufficient_balance\`.
+
+To test an agent well, play one caller goal per chat. Judge the agent
+on the tools it called and their arguments (\`tool_calls\`) and on the
+final record, not only on what it said.
+
+(Tags: Chat Sessions)`,
+    inputSchema: {"type":"object","properties":{"requestBody":{"type":"object","required":["agent_id"],"properties":{"agent_id":{"type":"number","description":"ID of the agent to chat with."},"mode":{"type":"string","default":"test","enum":["test"],"description":"The session mode. Only `test` is supported."},"custom_variables":{"type":"object","additionalProperties":true,"description":"Variables that personalize the conversation, as on a call."},"tool_results":{"type":"object","additionalProperties":true,"description":"What each of the agent's tools returns in this test chat, keyed by\ntool name. The agent sees the value as the tool's result. Script a\nfailure as `{\"status\": \"error\", \"error\": \"<short_code>\"}`. A tool you\nleave out returns `{\"status\": \"ok\", \"data\": {}}`.\n"}},"description":"The JSON request body."}},"required":["requestBody"]},
+    method: "post",
+    pathTemplate: "/chat/sessions/create",
+    executionParameters: [],
+    requestBodyContentType: "application/json",
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Chat Sessions"],
+    deprecated: false
+  }],
+  ["sendChatMessage", {
+    name: "sendChatMessage",
+    description: `Send one message as the caller and get the agent's reply, plus the
+tools it called on this turn with their arguments and results.
+\`tool_results\` here applies to this turn only, on top of the ones set
+when the session was created; use it to make a tool fail on one turn.
+
+(Tags: Chat Sessions)`,
+    inputSchema: {"type":"object","properties":{"session_id":{"type":"number","description":"The `session_id` from Create chat session."},"requestBody":{"type":"object","required":["message"],"properties":{"message":{"type":"string","description":"What the caller says."},"tool_results":{"type":"object","additionalProperties":true,"description":"What each of the agent's tools returns in this test chat, keyed by\ntool name. The agent sees the value as the tool's result. Script a\nfailure as `{\"status\": \"error\", \"error\": \"<short_code>\"}`. A tool you\nleave out returns `{\"status\": \"ok\", \"data\": {}}`.\n"}},"description":"The JSON request body."}},"required":["session_id","requestBody"]},
+    method: "post",
+    pathTemplate: "/chat/sessions/{session_id}/message",
+    executionParameters: [{"name":"session_id","in":"path"}],
+    requestBodyContentType: "application/json",
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Chat Sessions"],
+    deprecated: false
+  }],
+  ["endChatSession", {
+    name: "endChatSession",
+    description: `Save the chat and start post-call analysis. Ending a chat twice is
+harmless. Then call Get chat session until \`analysis_status\` is
+\`done\` to read the full record.
+
+(Tags: Chat Sessions)`,
+    inputSchema: {"type":"object","properties":{"session_id":{"type":"number","description":"The `session_id` from Create chat session."}},"required":["session_id"]},
+    method: "post",
+    pathTemplate: "/chat/sessions/{session_id}/end",
+    executionParameters: [{"name":"session_id","in":"path"}],
+    requestBodyContentType: undefined,
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Chat Sessions"],
+    deprecated: false
+  }],
+  ["getChatSession", {
+    name: "getChatSession",
+    description: `The session's state and, once it has ended, its full record in the
+same shape as Get call log: transcript, per-turn tool calls and
+timings, extracted variables, summary and sentiment. Analysis takes a
+few seconds after the end; poll until \`analysis_status\` is \`done\`.
+
+(Tags: Chat Sessions)`,
+    inputSchema: {"type":"object","properties":{"session_id":{"type":"number","description":"The `session_id` from Create chat session."}},"required":["session_id"]},
+    method: "get",
+    pathTemplate: "/chat/sessions/{session_id}",
+    executionParameters: [{"name":"session_id","in":"path"}],
+    requestBodyContentType: undefined,
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Chat Sessions"],
+    deprecated: false
+  }],
   ["listAgents", {
     name: "listAgents",
     description: `Retrieve all agents for the authenticated user with pagination support.
