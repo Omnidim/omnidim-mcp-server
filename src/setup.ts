@@ -35,7 +35,6 @@ export function pickClosingLine(): string {
     return CLOSING_LINES[Math.floor(Math.random() * CLOSING_LINES.length)];
 }
 
-// Echoes `*` per input char so pasted keys never land in scrollback.
 function readMaskedLine(prompt: string): Promise<string> {
     process.stdout.write(prompt);
     const stdin = process.stdin;
@@ -100,8 +99,6 @@ type KeyFailureReason = "rejected_401" | "network_error" | "unexpected";
 
 type KeyCheck = { ok: true } | { ok: false; reason: KeyFailureReason; message: string };
 
-// Maps the last key-check failure to the telemetry outcome. `null` means the
-// user never submitted a key (only empty input), i.e. a genuine abort.
 export function keyOutcomeFromReason(reason: KeyFailureReason | null): SetupKeyOutcome {
     switch (reason) {
         case "rejected_401":
@@ -139,7 +136,6 @@ export async function runSetup(): Promise<number> {
     try {
         let apiKey = "";
 
-        // If we already have a saved key, validate it and offer to reuse.
         const saved = readApiKey();
         if (saved) {
             process.stdout.write(`  Saved key found at ${dim(CREDENTIALS_PATH)}\n`);

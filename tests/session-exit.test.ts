@@ -1,14 +1,12 @@
 import { spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const BINARY = resolve(__dirname, "..", "build", "index.js");
-// --import takes a URL: a bare C:\ path fails on Windows.
 const PRELOAD = pathToFileURL(resolve(__dirname, "fixtures", "capture-fetch.mjs")).href;
-// Windows ends a child on kill() without running signal handlers.
 const signals = process.platform === "win32" ? it.skip : it;
 
 function runSession(
@@ -26,8 +24,7 @@ function runSession(
         const timer = setTimeout(() => { child.kill("SIGKILL"); fail(new Error("server did not exit")); }, 8000);
         child.on("exit", () => {
             clearTimeout(timer);
-            let text = "";
-            try { text = readFileSync(capture, "utf8"); } catch { /* nothing sent */ }
+            const text = existsSync(capture) ? readFileSync(capture, "utf8") : "";
             rmSync(dir, { recursive: true, force: true });
             done(text.split("\n").filter((l) => l.startsWith("{")).map((l) => JSON.parse(l).event));
         });
@@ -57,7 +54,6 @@ describe("session_end on exit", () => {
 });
 
 describe("setup exit", () => {
-    // setup's key check calls the real API through axios, so this guards the generated file instead of spawning it.
     it("waits for setup telemetry before exiting", () => {
         const src = readFileSync(resolve(__dirname, "..", "src", "index.ts"), "utf8");
         const branch = src.slice(src.indexOf('process.argv[2] === "setup"'), src.indexOf('process.argv[2] === "telemetry"'));

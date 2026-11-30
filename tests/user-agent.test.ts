@@ -3,8 +3,6 @@ import { resolve } from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-// Drives one real tool call through the server and reads the request axios was given.
-// The backend reads this header to tell MCP traffic from raw API calls.
 const h = vi.hoisted(() => {
     process.env.OMNIDIM_API_KEY = "sk_test_user_agent";
     return {
@@ -39,7 +37,7 @@ vi.mock("../src/telemetry.js", () => ({
     beginSession: vi.fn(), emitSessionCrash: vi.fn(), emitSessionEnd: vi.fn(),
     endSession: vi.fn(), recordToolError: vi.fn(), recordToolResult: vi.fn(),
 }));
-vi.mock("../src/update_notifier.js", () => ({ notifyUpdates: vi.fn() }));
+vi.mock("../src/update-notifier.js", () => ({ notifyUpdates: vi.fn() }));
 
 const pkg = JSON.parse(readFileSync(resolve(__dirname, "../package.json"), "utf8"));
 

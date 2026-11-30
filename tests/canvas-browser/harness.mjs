@@ -1,4 +1,3 @@
-// Shared helpers for the canvas browser suites.
 export const WF = 101;
 
 export function api(base) {
@@ -11,7 +10,6 @@ export function api(base) {
     const body = (r) => JSON.parse(r.result.content[0].text.split("\n").slice(1).join("\n"));
     const draft = async () => body(await rpc("tools/call", { name: "getWorkflow", arguments: { workflow_id: WF } })).workflow.draft;
     const posOf = async (id) => (await draft()).nodes.find((n) => n.id === id).position;
-    // What Claude does between the canvas's reads: an edit with the current revision.
     const claudeEdits = async (ops) => {
         const { revision } = await draft();
         await rpc("tools/call", { name: "editWorkflow", arguments: { workflow_id: WF, revision, ops, requestBody: { revision, ops } } });
@@ -20,7 +18,6 @@ export function api(base) {
     return { ctl, seen, rpc, draft, posOf, claudeEdits, setWorkflow };
 }
 
-// Opens the host page with the canvas and collects page errors from both frames.
 export async function openCanvas(browser, base, { query = "", theme = "light", viewport = { width: 900, height: 1000 } } = {}) {
     const page = await browser.newPage({ viewport, colorScheme: theme });
     const errors = [];
@@ -30,8 +27,6 @@ export async function openCanvas(browser, base, { query = "", theme = "light", v
     const app = page.frameLocator("#app");
     const frame = () => page.frames().find((x) => x !== page.mainFrame());
     const node = (label) => app.locator(`g.node[aria-label^="${label}"]`);
-    // Selecting a node opens the panel, and the host resizes the frame a moment later. Clicking a panel
-    // button before the height holds still lands where the button used to be.
     const pick = async (label) => {
         await node(label).click();
         let h = -1;

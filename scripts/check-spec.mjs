@@ -1,14 +1,4 @@
 #!/usr/bin/env node
-/**
- * Compare the committed tool catalogue against the published OpenAPI spec.
- *
- * A full `npm run regen` diff can't be the gate: the generator's output has
- * unrelated formatting drift (see the maintainer notes), so this checks the
- * two things that actually matter - the spec hash the catalogue was built
- * from, and the set of exposed tool names.
- *
- * Usage: node scripts/check-spec.mjs
- */
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve, dirname } from 'node:path';
@@ -20,7 +10,6 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SPEC_URL = 'https://docs.omnidim.io/openapi.yaml';
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 
-// SPEC points at a local file, same override regen.mjs takes.
 let specBytes;
 if (process.env.SPEC) {
   specBytes = readFileSync(resolve(process.env.SPEC));

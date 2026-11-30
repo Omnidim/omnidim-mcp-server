@@ -1,4 +1,3 @@
-// A hostile workflow: every text field the canvas shows tries to run script, inject markup or steer Claude.
 import { WF, api, openCanvas } from "./harness.mjs";
 
 const XSS1 = '<img src=x onerror="top.__pwned=1;window.__pwned=1">';
@@ -26,11 +25,10 @@ export default async function security({ browser, base, check }) {
     page.on("dialog", (d) => { dialogs.push(d.message()); d.dismiss(); });
     page.on("request", (r) => { if (r.frame() !== page.mainFrame()) frameRequests.push(r.url()); });
     await app.locator("g.node").first().waitFor({ timeout: 10000 });
-    await app.locator("g.node.invalid").first().waitFor({ timeout: 5000 }).catch(() => {});
+    await app.locator("g.node.invalid").first().waitFor({ timeout: 5000 }).catch((e) => { if (e.name !== "TimeoutError") throw e; });
     const f = frame();
     const node = (id) => app.locator("g.node").nth(["trigger", "route", "mail"].indexOf(id));
 
-    // Hostile labels, names, types, branch names and error text render as text only.
     await node("trigger").hover(); await node("route").hover();
     await node("mail").click();
     await page.waitForTimeout(400);
@@ -52,7 +50,6 @@ export default async function security({ browser, base, check }) {
 
     check("S4 the canvas made no network requests", frameRequests.length === 0, frameRequests.join(", "));
 
-    // A message from anything but the embedding chat app is ignored.
     await page.evaluate(() => {
         const sib = document.createElement("iframe");
         // oxlint-disable-next-line no-useless-escape -- a bare </script> would end this page's own script
@@ -64,7 +61,6 @@ export default async function security({ browser, base, check }) {
     const title = await app.locator("#title").textContent();
     check("S5 messages from a sibling frame or the page itself are ignored", !title.includes("SPOOFED"), title);
 
-    // Ask Claude sends the label quoted, on one line, capped.
     await app.locator("#ask").click(); await page.waitForTimeout(300);
     const log = await page.locator("#log").textContent();
     const msg = log.split("\n").find((l) => l.startsWith("message into chat:")) || "";
@@ -72,14 +68,12 @@ export default async function security({ browser, base, check }) {
     const ctx = log.split("\n").filter((l) => l.startsWith("context for Claude:"));
     check("S8 model updates quote node ids and types", ctx.length > 0 && ctx.every((l) => !l.includes('onmouseover="window') || l.includes('\\"')), ctx.join(" | ").slice(0, 200));
 
-    // A masked secret is never sent back unless the user changed it.
     const n0 = (await seen()).length;
     await app.locator("#n-label").fill("Mail");
     await app.locator("#save").click(); await page.waitForTimeout(1200);
     const op6 = (await seen())[n0]?.ops?.[0] || {};
     check("S6 masked secret not sent back on an unrelated edit", op6.op === "update_node" && !op6.config, JSON.stringify(op6));
 
-    // __proto__ in typed settings cannot change the edit or the page.
     const cfg = JSON.parse(await app.locator("#n-config").inputValue());
     await app.locator("#n-config").fill(JSON.stringify({ ...cfg, subject: "ok" }).replace(/^\{/, '{"__proto__":{"polluted":true},'));
     await app.locator("#save").click(); await page.waitForTimeout(1200);
@@ -87,7 +81,6 @@ export default async function security({ browser, base, check }) {
     check("S7 __proto__ in settings does not pollute the page", !(await f.evaluate(() => ({}).polluted === true)));
     check("S7 the edit carries only the real change", op7.config && op7.config.subject === "ok" && !("polluted" in op7.config) && Object.keys(op7.config).length === 1, JSON.stringify(op7));
 
-    // Open in dashboard always points at omnidim.io with a numeric id.
     await app.locator("#open").click(); await page.waitForTimeout(200);
     const link = (await page.locator("#log").textContent()).split("\n").find((l) => l.startsWith("open link:")) || "";
     check("S9 dashboard link is fixed to omnidim.io with a numeric id", link === `open link: https://omnidim.io/workflow/${WF}`, link);

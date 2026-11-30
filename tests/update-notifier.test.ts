@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { availableNotice, isNewer, releaseTagUrl, updatedNotice } from "../src/update_notifier.js";
+import { availableNotice, isNewer, releaseTagUrl, updatedNotice } from "../src/update-notifier.js";
 
 describe("isNewer", () => {
     it("compares semver across major/minor/patch", () => {

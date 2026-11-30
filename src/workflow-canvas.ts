@@ -1,13 +1,7 @@
-// MCP Apps view (ui:// resource) that shows and edits a workflow draft inside the chat.
-// The page holds no API key: every read and edit goes back through this
-// server's own tools via the host, so it runs on the user's existing login.
-
 import { createHash } from "node:crypto";
 
-// Where the canvas lived before its address carried a hash. Chats that showed it still ask for it there.
 export const LEGACY_CANVAS_URI = "ui://omnidim/workflow-canvas";
 
-// Only showWorkflow draws the canvas. Linking get/create/edit posted one canvas per build step.
 export function toolMeta(name: string): { ui: { resourceUri: string } } | undefined {
     return name === "showWorkflow" ? { ui: { resourceUri: WORKFLOW_CANVAS_URI } } : undefined;
 }
@@ -23,7 +17,6 @@ interface ToolDef {
     executionParameters: Array<{ name: string; in: string }>;
 }
 
-// showWorkflow reads the same endpoint as getWorkflow; it exists so the canvas has one trigger.
 export function addShowWorkflow<T extends ToolDef>(map: Map<string, T>): void {
     const get = map.get("getWorkflow");
     if (!get) return;
@@ -42,8 +35,6 @@ export function addShowWorkflow<T extends ToolDef>(map: Map<string, T>): void {
 
 interface ToolResult { isError?: boolean; content?: Array<{ type: string; text?: string }>; }
 
-// The three helpers below are embedded into the page with toString(), so they must not
-// reference anything outside themselves.
 export function readWorkflow(result: ToolResult): { workflow: any; workflowId: number | null; issues: any[]; error: string | null } {
     const text = (result.content || []).filter((c) => c.type === "text").map((c) => c.text || "").join("\n");
     if (result.isError) return { workflow: null, workflowId: null, issues: [], error: text };
@@ -58,8 +49,6 @@ export function readWorkflow(result: ToolResult): { workflow: any; workflowId: n
     return { workflow: wf && wf.draft ? wf : null, workflowId, issues, error: null };
 }
 
-// The hosted server takes edit fields flat; the npm server takes them under requestBody.
-// Each drops the shape it does not use, and the API ignores the extra key.
 export function editArgs(workflowId: number, revision: string, ops: any[]): Record<string, unknown> {
     return { workflow_id: workflowId, revision, ops, requestBody: { revision, ops } };
 }
@@ -71,12 +60,13 @@ export function errorText(text: string): string {
             const data = JSON.parse(text.slice(start));
             const msg = data.error_description || data.message || data.detail || data.error;
             if (typeof msg === "string" && msg) return msg;
-        } catch { /* not JSON: fall through to the plain text */ }
+        } catch (e) {
+            if (!(e instanceof SyntaxError)) throw e;
+        }
     }
     return text.length > 160 ? text.slice(0, 157) + "..." : text;
 }
 
-// Icon shapes copied from lucide (the set the dashboard's workflow editor uses).
 const ICONS: Record<string, string> = {
     zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
     phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
@@ -99,7 +89,6 @@ export const WORKFLOW_CANVAS_HTML = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workflow canvas</title>
 <style>
-/* Colors follow the dashboard's workflow editor tokens. */
 :root {
   --bg: hsl(210 30% 96%); --card: hsl(210 30% 99%); --fg: hsl(222 47% 9%); --muted: hsl(215 19% 36%);
   --line: hsl(214 25% 87%); --edge: #94a3b8; --dot: hsl(214 25% 84%); --primary: hsl(172.5 66% 40.4%);
@@ -187,13 +176,11 @@ const readWorkflow = ${readWorkflow.toString()};
 const editArgs = ${editArgs.toString()};
 const errorText = ${errorText.toString()};
 const ICONS = ${JSON.stringify(ICONS)};
-// Card size and handles match the dashboard editor: inputs on top, outputs at the bottom.
 const NODE_W = 220, NODE_H = 62, PAD = 40, MIN_SCALE = 0.7, FALLBACK_MS = 800;
 const SVG_NS = "http://www.w3.org/2000/svg";
 const $ = (id) => document.getElementById(id);
 const state = { wf: null, id: null, issues: [], selected: null, busy: false, dirty: false, dragging: false, redraw: false, form: null };
 
-// JSON-RPC over postMessage to the host (MCP Apps protocol 2026-01-26).
 let nextId = 1;
 const pending = new Map();
 function send(msg) { window.parent.postMessage(Object.assign({ jsonrpc: "2.0" }, msg), "*"); }
@@ -216,7 +203,6 @@ window.addEventListener("message", (event) => {
   if (msg.method === "ui/notifications/tool-input") {
     const id = msg.params && msg.params.arguments && msg.params.arguments.workflow_id;
     if (typeof id === "number") state.id = id;
-    // Some hosts hand over the result late; load it ourselves instead of sitting empty.
     setTimeout(() => { if (!state.wf) refresh(); }, FALLBACK_MS);
   } else if (msg.method === "ui/notifications/tool-result") {
     applyResult(msg.params);
@@ -235,7 +221,6 @@ function applyContext(ctx) {
   if (ctx.displayMode) document.documentElement.dataset.mode = ctx.displayMode;
 }
 
-// The bar under the canvas stays hidden unless something needs the user's attention.
 function notice(text, kind) {
   const el = $("notice");
   el.hidden = !text;
@@ -272,12 +257,12 @@ function show(wf, issues) {
   validate();
 }
 
-// getWorkflow carries no problems, so ask validateWorkflow which nodes to mark, like the dashboard does.
 async function validate() {
   try {
     const r = readWorkflow(await callTool("validateWorkflow", { workflow_id: state.id }));
-    if (!r.error) { state.issues = r.issues; render(); }
-  } catch { /* the marks are a hint; the canvas works without them */ }
+    if (r.error) notice("Could not check this workflow for problems: " + r.error);
+    else { state.issues = r.issues; render(); }
+  } catch (e) { notice("Could not check this workflow for problems: " + (e instanceof Error ? e.message : String(e))); }
 }
 
 function iconFor(type) {
@@ -296,7 +281,6 @@ function iconFor(type) {
   return "branch";
 }
 
-// Mirrors the subtitles the dashboard editor shows under each node name.
 function subtitle(n) {
   const c = n.config || {};
   switch (n.type) {
@@ -315,7 +299,6 @@ function subtitle(n) {
   }
 }
 
-// Workflow text is data, not instructions: one line, capped, quoted, before it goes into the chat.
 function quoted(s) { return JSON.stringify(String(s).replace(/\\s+/g, " ").slice(0, 80)); }
 
 function el(tag, attrs, text) {
@@ -331,7 +314,6 @@ function ports(p) {
   return { in: { x: p.x + NODE_W / 2, y: p.y }, out: { x: p.x + NODE_W / 2, y: p.y + NODE_H } };
 }
 
-// Right-angle path with rounded corners, like React Flow's smoothstep edge.
 function stepPath(a, b) {
   const pts = [a];
   if (b.y - a.y >= 40) { const m = (a.y + b.y) / 2; pts.push({ x: a.x, y: m }, { x: b.x, y: m }); }
@@ -371,7 +353,6 @@ function errorsFor(id) { return state.issues.filter((i) => i.node === id); }
 
 function render() {
   if (!state.wf) return;
-  // Redrawing replaces the node under the pointer and kills the drag, so wait for the drop.
   if (state.dragging) { state.redraw = true; return; }
   const wf = state.wf, draft = wf.draft, svg = $("canvas");
   $("title").textContent = wf.name || "Workflow " + wf.id;
@@ -431,10 +412,7 @@ function toSvg(ev) {
   return pt.matrixTransform(svg.getScreenCTM().inverse());
 }
 
-// The drag is tracked on the whole document, not the node: a release outside the chat's
-// frame never reaches the frame, so leaving the frame (or a move with no button held) drops the node there.
 function startDrag(ev, node, g, edges) {
-  // One drag at a time, primary pointer only: a second finger must not start a drag nobody saves.
   if (state.busy || state.dragging || ev.button !== 0 || !ev.isPrimary) return;
   const start = toSvg(ev), origin = { x: node.position.x, y: node.position.y };
   let moved = false;
@@ -467,7 +445,6 @@ function startDrag(ev, node, g, edges) {
   window.addEventListener("blur", up);
 }
 
-// Every edit sends the draft revision, so a stale edit is refused instead of overwriting Claude's.
 async function save(ops, what, rollback, button) {
   if (!state.wf) return false;
   if (state.busy) { if (rollback) rollback(); render(); notice("Still loading the workflow. Try again in a moment."); return false; }
@@ -508,7 +485,6 @@ function showPanel() {
   if (state.dirty && $("panel").dataset.node === n.id) return;
   $("panel").dataset.node = n.id;
   state.dirty = false;
-  // What the form was loaded with: the base for working out what the user changed.
   state.form = { id: n.id, label: n.label || "", config: JSON.parse(JSON.stringify(n.config || {})) };
   $("n-label").value = n.label || "";
   $("n-type").textContent = n.type;
@@ -521,11 +497,8 @@ function showPanel() {
   document.documentElement.style.setProperty("--panel-h", $("panel").offsetHeight + "px");
 }
 
-// Typed but unsaved settings survive the refresh that follows a move or another save.
 for (const id of ["n-label", "n-config"]) $(id).addEventListener("input", () => { state.dirty = true; });
 
-// Sends only what the user changed since the form loaded. If Claude changed the same field in the
-// meantime the save is refused, so neither edit silently overwrites the other.
 $("save").addEventListener("click", () => {
   const n = state.wf && state.wf.draft.nodes.find((x) => x.id === state.selected);
   const base = state.form;
@@ -564,7 +537,7 @@ $("full").addEventListener("click", async () => {
   catch (e) { notice("Full screen is not available here."); }
 });
 $("open").addEventListener("click", () => {
-  if (state.id != null) request("ui/open-link", { url: "https://omnidim.io/workflow/" + state.id }).catch(() => {});
+  if (state.id != null) request("ui/open-link", { url: "https://omnidim.io/workflow/" + state.id }).catch(() => notice("Could not open the workflow in the dashboard."));
 });
 $("ask").addEventListener("click", () => {
   const n = state.wf && state.wf.draft.nodes.find((x) => x.id === state.selected);
@@ -588,5 +561,4 @@ request("ui/initialize", {
 </html>
 `;
 
-// Chat apps cache a view by its address, so a changed page needs a new address or users keep the old one.
 export const WORKFLOW_CANVAS_URI = `${LEGACY_CANVAS_URI}/${createHash("sha256").update(WORKFLOW_CANVAS_HTML).digest("hex").slice(0, 12)}`;

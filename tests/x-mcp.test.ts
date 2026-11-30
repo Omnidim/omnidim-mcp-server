@@ -1,8 +1,5 @@
-// Regen builds tools from each operation's x-mcp block in the spec: title, confirm
-// hints, hidden, and inputs to drop. An operation without one fails the regen.
 import { describe, expect, it } from "vitest";
 
-// @ts-expect-error plain ESM helper shared by scripts/regen.mjs and scripts/check-spec.mjs
 import { annotationsFor, applyBriefs, mcpMarks, mergePlan, strictPagination } from "../scripts/x-mcp.mjs";
 
 describe("x-mcp marks", () => {

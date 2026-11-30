@@ -1,8 +1,5 @@
 name: registry-publish
 
-# Publishes server.json to the official MCP Registry. ci.yml calls this after
-# npm publish (the registry checks the npm package's mcpName), and it can be
-# run by hand to republish the version on main.
 on:
   workflow_call:
     inputs:
@@ -30,9 +27,6 @@ jobs:
           curl -fsSL -o mcp-publisher.tar.gz "https://github.com/modelcontextprotocol/registry/releases/download/${PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz"
           echo "${PUBLISHER_SHA256}  mcp-publisher.tar.gz" | sha256sum -c -
           tar xzf mcp-publisher.tar.gz mcp-publisher
-      # The io.github.Omnidim namespace is proven by this repo's OIDC identity, so no stored token expires.
-      # npm takes minutes to list a new version, and the registry rejects a
-      # version npm does not list yet (400 "version was not found").
       - name: Wait for npm to list this version
         timeout-minutes: 20
         run: |

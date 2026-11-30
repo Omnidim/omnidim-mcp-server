@@ -38,8 +38,10 @@ export async function runTelemetryCommand(action: string | undefined): Promise<n
         case "enable": {
             try {
                 rmSync(DISABLED_MARKER_PATH, { force: true });
-            } catch {
-                // missing is fine
+            } catch (e) {
+                const msg = e instanceof Error ? e.message : String(e);
+                process.stdout.write(red(`  could not remove marker: ${msg}\n`));
+                return 1;
             }
             process.stdout.write(`  ${teal("●")} Telemetry enabled.\n`);
             process.stdout.write(

@@ -92,7 +92,6 @@ describe("docs tools", () => {
         expect(new URL(seen[0].url).pathname).toBe("/docs/get-started/quickstart");
     });
 
-    // index.ts is generated: these guard the regen patches that serve and route the docs tools.
     it("are served and routed by the generated server", () => {
         const src = readFileSync(resolve(__dirname, "..", "src", "index.ts"), "utf8");
         expect(src).toContain("addDocsTools(toolDefinitionMap);");

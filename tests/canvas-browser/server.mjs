@@ -1,11 +1,8 @@
-// Stands in for the chat app's server side: serves the test host page and the canvas, and answers the
-// canvas's tool calls from fixture.json, refusing stale revisions like the real API. No network, no API key.
 import { readFileSync } from "node:fs";
 import http from "node:http";
 
 import { WORKFLOW_CANVAS_HTML, WORKFLOW_CANVAS_URI } from "../../build/workflow-canvas.js";
 
-// A real chat app reads the canvas address from showWorkflow's _meta; the test host gets it filled in.
 const HOST = readFileSync(new URL("host.html", import.meta.url), "utf8").replace("__CANVAS_URI__", WORKFLOW_CANVAS_URI);
 const FIXTURE = readFileSync(new URL("fixture.json", import.meta.url), "utf8");
 
@@ -57,7 +54,11 @@ export function startServer() {
         if (a.workflow_id !== wf.id) return apiError(404, { error: "not_found", error_description: "Workflow not found." });
         if (name === "showWorkflow") return ok({ workflow: wf });
         if (name === "getWorkflow") { await pause("slowGet"); return ok({ workflow: wf }); }
-        if (name === "validateWorkflow") { await pause("slowValidate"); return ok({ errors: issues, warnings: [] }); }
+        if (name === "validateWorkflow") {
+            await pause("slowValidate");
+            if (ctl.failValidate) { ctl.failValidate = false; return apiError(500, { error: "server_error" }); }
+            return ok({ errors: issues, warnings: [] });
+        }
         if (name === "editWorkflow") {
             await pause("slowEdit");
             if (ctl.fail) { ctl.fail = false; seen.push(a); throw new Error("upstream network error"); }
@@ -74,11 +75,11 @@ export function startServer() {
         throw new Error("Method not found: " + msg.method);
     }
 
-    // Test controls: the next getWorkflow, validateWorkflow or editWorkflow waits `ms`; the next edit fails.
     const controls = {
         "/reset": () => reset(),
         "/seen": () => seen,
         "/fail-next": () => { ctl.fail = true; },
+        "/fail-validate": () => { ctl.failValidate = true; },
         "/slow-get": (ms) => { ctl.slowGet = ms; },
         "/slow-validate": (ms) => { ctl.slowValidate = ms; },
         "/slow-edit": (ms) => { ctl.slowEdit = ms; },

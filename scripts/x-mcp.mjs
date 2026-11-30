@@ -1,7 +1,3 @@
-// Reads the x-mcp block each spec operation carries. It is the one source for a
-// tool's title, its confirm hints, whether it is hidden, and inputs to drop.
-// The hosted server (omnidim-mcp-cloud scripts/regen.py) applies the same rules.
-
 const KEYS = new Set(['title', 'effect', 'open-world', 'hide-params', 'hidden', 'merge']);
 const ACTION = /^[a-z][a-z_]*$/;
 const EFFECT_RANK = { read: 0, write: 1, destructive: 2 };
@@ -20,7 +16,6 @@ function validMerge(merge) {
 }
 const EFFECTS = ['read', 'write', 'destructive'];
 
-/** The operation's x-mcp block, checked. Throws on a missing or bad one. */
 export function mcpMarks(opId, method, op) {
   const marks = op?.['x-mcp'];
   if (marks === undefined) throw new Error(`${opId} has no x-mcp block: add one to the spec`);
@@ -92,7 +87,6 @@ export function mergePlan(groups, merged) {
   return plan;
 }
 
-/** MCP annotations, set explicitly because the spec defaults are conservative. */
 export function annotationsFor(marks) {
   if (marks.effect === 'read') {
     return { title: marks.title, readOnlyHint: true, openWorldHint: false };
@@ -105,9 +99,6 @@ export function annotationsFor(marks) {
   };
 }
 
-// A schema marked x-mcp-brief becomes a free-form object described by that one line, so a large
-// shape repeated across tools (post-call actions) costs one line in each. Same rule as the hosted
-// server's scripts/regen.py apply_briefs.
 export function applyBriefs(spec) {
   let swapped = 0;
   const schemas = spec?.components?.schemas ?? {};
@@ -123,7 +114,6 @@ export function applyBriefs(spec) {
   return swapped;
 }
 
-// Pagination params become integer >= 1; a spec param that sets its own minimum keeps it.
 export function strictPagination(text) {
   return text.replace(/"(pageno|pagesize|page|page_size)":\{"type":"number"([^{}]*)\}/g, (_m, name, rest) =>
     `"${name}":{"type":"integer"${rest.includes('"minimum"') ? '' : ',"minimum":1'}${rest}}`);

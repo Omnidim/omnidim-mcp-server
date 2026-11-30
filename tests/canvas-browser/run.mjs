@@ -1,5 +1,3 @@
-// Browser tests for the workflow canvas in a test chat host: `npm run test:canvas [general|move|security]`.
-// Uses the installed Chrome. No API key, no network: the canvas talks to the fake API in server.mjs.
 import { chromium } from "playwright-core";
 
 import general from "./general.mjs";
