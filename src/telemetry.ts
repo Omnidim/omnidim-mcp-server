@@ -123,7 +123,7 @@ export async function emitInstall(): Promise<void> {
     await send("install");
 }
 
-export async function emitSessionStart(): Promise<void> {
+async function emitSessionStart(): Promise<void> {
     await send("session_start");
 }
 

@@ -93,7 +93,7 @@ export async function printAnimatedSetupBanner(): Promise<void> {
     process.stdout.write(SUBTITLE + "\n\n");
 }
 
-export function printSetupBanner(): void {
+function printSetupBanner(): void {
     const lines = ["", brandLine(BRAND_GLYPH), SUBTITLE, ""];
     process.stdout.write(lines.join("\n") + "\n");
 }

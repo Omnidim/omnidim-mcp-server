@@ -37,7 +37,7 @@ vi.mock("../src/telemetry.js", () => ({
     beginSession: vi.fn(), emitSessionCrash: vi.fn(), emitSessionEnd: vi.fn(),
     endSession: vi.fn(), recordToolError: vi.fn(), recordToolResult: vi.fn(),
 }));
-vi.mock("../src/update_notifier.js", () => ({ notifyUpdates: vi.fn() }));
+vi.mock("../src/update-notifier.js", () => ({ notifyUpdates: vi.fn() }));
 
 const pkg = JSON.parse(readFileSync(resolve(__dirname, "../package.json"), "utf8"));
 

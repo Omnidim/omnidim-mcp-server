@@ -11,7 +11,7 @@ import { addShowWorkflow, toolMeta } from "./workflow-canvas.js";
 import { addDocsTools, callDocsTool, isDocsTool } from "./docs-tools.js";
 import { flatInputSchema, nestBodyArgs } from "./flat-args.js";
 import { foldMergedTools, isMergedTool, pickMergedAction, unknownToolMessage } from "./merged-tools.js";
-import { notifyUpdates } from "./update_notifier.js";
+import { notifyUpdates } from "./update-notifier.js";
 
 
 import { Server, type Tool, type CallToolResult, type CallToolRequest } from "@modelcontextprotocol/server";
