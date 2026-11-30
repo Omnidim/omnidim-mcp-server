@@ -1,18 +1,6 @@
-import { flatInputSchema } from "./flat-args.js";
+import { flatSchema } from "./flat-args.js";
+import type { JsonSchema, ToolDef } from "./tool-def.js";
 import { MERGE_GROUPS, MERGE_MEMBERS, type MergeGroup, type MergeMember } from "./tool-merges.js";
-
-type Schema = Record<string, any>;
-
-interface ToolDef {
-    name: string;
-    description: string;
-    inputSchema: Schema;
-    method: string;
-    pathTemplate: string;
-    executionParameters: { name: string; in: string }[];
-    securityRequirements: any[];
-    [key: string]: unknown;
-}
 
 interface Route {
     def: ToolDef;
@@ -33,23 +21,23 @@ export function isMergedTool(def: unknown): def is MergedTool {
 function canonical(value: unknown): unknown {
     if (Array.isArray(value)) return value.map(canonical);
     if (value && typeof value === "object") {
-        return Object.fromEntries(Object.keys(value).sort().map((k) => [k, canonical((value as Schema)[k])]));
+        return Object.fromEntries(Object.keys(value).sort().map((k) => [k, canonical((value as Record<string, unknown>)[k])]));
     }
     return value;
 }
 
-const withoutDescription = ({ description: _said, ...rest }: Schema) => JSON.stringify(canonical(rest));
+const withoutDescription = ({ description: _said, ...rest }: JsonSchema) => JSON.stringify(canonical(rest));
 const withoutTags = (description: string) => description.replace(/\n\(Tags: [^)]*\)\s*$/, "").trim();
 
 function mergedTool(name: string, group: MergeGroup, defs: [ToolDef, MergeMember][]): MergedTool {
     const { field } = group;
     const routes: Record<string, Route> = {};
-    const props: Schema = {};
+    const props: Record<string, JsonSchema> = {};
     const takers: Record<string, string[]> = {};
     const sections: string[] = [];
     for (const [def, member] of defs) {
-        const flat = flatInputSchema(def);
-        const own: Schema = flat.properties ?? {};
+        const flat = flatSchema(def);
+        const own = flat.properties ?? {};
         const inputs = Object.keys(own).filter((k) => !(member.passes && k === field));
         for (const key of inputs) {
             if (key in props && withoutDescription(props[key]) !== withoutDescription(own[key])) {
@@ -58,7 +46,7 @@ function mergedTool(name: string, group: MergeGroup, defs: [ToolDef, MergeMember
             props[key] ??= own[key];
             (takers[key] ??= []).push(...member.actions);
         }
-        const required = ((flat.required ?? []) as string[]).filter((r) => inputs.includes(r)).sort();
+        const required = (flat.required ?? []).filter((r) => inputs.includes(r)).sort();
         for (const action of member.actions) routes[action] = { def, inputs, required, sendsField: member.passes };
         sections.push(`\`${member.actions.join("`, `")}\`: ${withoutTags(def.description)}`);
     }
@@ -91,7 +79,7 @@ function mergedTool(name: string, group: MergeGroup, defs: [ToolDef, MergeMember
 }
 
 export function foldMergedTools(
-    map: Map<string, any>,
+    map: Map<string, ToolDef>,
     groups: Record<string, MergeGroup> = MERGE_GROUPS,
     members: Record<string, MergeMember> = MERGE_MEMBERS,
 ): void {
@@ -122,7 +110,7 @@ export function pickMergedAction(
     const route = typeof action === "string" ? tool.routes[action] : undefined;
     if (!route) return { error: `${tool.field} must be one of: ${Object.keys(tool.routes).join(", ")}` };
     const others = new Set(
-        Object.keys(tool.inputSchema.properties)
+        Object.keys(tool.inputSchema.properties ?? {})
             .filter((k) => !route.inputs.includes(k) && !(route.sendsField && k === tool.field))
             .map((k) => k.toLowerCase()),
     );

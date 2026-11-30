@@ -5,6 +5,7 @@ import { z } from "zod";
 import generated from "./playbooks.generated.js";
 import { readOnlyMode } from "./tool-annotations.js";
 import { LEGACY_CANVAS_URI, WORKFLOW_CANVAS_HTML, WORKFLOW_CANVAS_URI } from "./workflow-canvas.js";
+import type { ToolDef } from "./tool-def.js";
 
 interface PromptArg { name: string; description: string; required?: boolean; }
 interface Variant { given: string[]; text: string; }
@@ -69,7 +70,7 @@ export function isGuideTool(name: string): boolean {
     return name === READ_GUIDE_TOOL.name;
 }
 
-export function addGuideTool(map: Map<string, any>): void {
+export function addGuideTool(map: Map<string, ToolDef>): void {
     map.set(READ_GUIDE_TOOL.name, { ...READ_GUIDE_TOOL, method: "get", pathTemplate: "", executionParameters: [], securityRequirements: [] });
 }
 

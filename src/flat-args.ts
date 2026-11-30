@@ -1,17 +1,17 @@
-type Schema = Record<string, any>;
+import type { Tool } from "@modelcontextprotocol/server";
 
-interface ToolShape {
-    inputSchema: Schema;
-    executionParameters: { name: string; in: string }[];
-}
+import type { JsonSchema, ToolDef } from "./tool-def.js";
 
-function mergeAllOf(schema: Schema): Schema {
+type ToolShape = Pick<ToolDef, "inputSchema" | "executionParameters">;
+
+function mergeAllOf(schema: JsonSchema): JsonSchema {
     if (!Array.isArray(schema?.allOf)) return schema;
     const { allOf, ...rest } = schema;
-    const merged: Schema = { ...rest, type: "object", properties: { ...rest.properties } };
+    const properties: Record<string, JsonSchema> = { ...rest.properties };
+    const merged: JsonSchema = { ...rest, type: "object", properties };
     const required = new Set<string>(rest.required ?? []);
     for (const member of allOf.map(mergeAllOf)) {
-        Object.assign(merged.properties, member.properties ?? {});
+        Object.assign(properties, member.properties ?? {});
         for (const r of member.required ?? []) required.add(r);
         merged.description ??= member.description;
     }
@@ -19,7 +19,7 @@ function mergeAllOf(schema: Schema): Schema {
     return merged;
 }
 
-function bodySchema(def: ToolShape): Schema | null {
+function bodySchema(def: ToolShape): JsonSchema | null {
     const props = def.inputSchema?.properties ?? {};
     if (!props.requestBody) return null;
     const body = mergeAllOf(props.requestBody);
@@ -29,21 +29,23 @@ function bodySchema(def: ToolShape): Schema | null {
     return body;
 }
 
-type ObjectSchema = { type: "object"; [key: string]: any };
-
-export function flatInputSchema(def: ToolShape): ObjectSchema {
+export function flatSchema(def: ToolShape): JsonSchema {
     const body = bodySchema(def);
-    if (!body) return def.inputSchema as ObjectSchema;
-    const { requestBody: _nested, ...top } = def.inputSchema.properties;
+    if (!body) return def.inputSchema;
+    const { requestBody: _nested, ...top } = def.inputSchema.properties ?? {};
     const outer: string[] = def.inputSchema.required ?? [];
     const required = [
         ...outer.filter((r) => r !== "requestBody"),
         ...(outer.includes("requestBody") ? body.required ?? [] : []),
     ];
-    const flat: Schema = { ...def.inputSchema, properties: { ...top, ...body.properties } };
+    const flat: JsonSchema = { ...def.inputSchema, properties: { ...top, ...body.properties } };
     if (required.length) flat.required = required;
     else delete flat.required;
-    return flat as ObjectSchema;
+    return flat;
+}
+
+export function flatInputSchema(def: ToolShape): Tool["inputSchema"] {
+    return flatSchema(def) as Tool["inputSchema"];
 }
 
 export function nestBodyArgs(def: ToolShape, args: Record<string, unknown>): Record<string, unknown> {
