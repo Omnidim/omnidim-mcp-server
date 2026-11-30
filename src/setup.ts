@@ -1,8 +1,8 @@
-import { createInterface, Interface as ReadlineInterface } from "node:readline/promises";
+import { createInterface } from "node:readline/promises";
 
 import axios from "axios";
 
-import { buildTargets, describeInstallError } from "./clients.js";
+import { buildTargets, describeInstallError, type ClientTarget } from "./clients.js";
 import { CREDENTIALS_PATH, readApiKey, writeApiKey } from "./credentials.js";
 import { printAnimatedSetupBanner } from "./banner.js";
 import { appendLog } from "./logger.js";
@@ -35,23 +35,22 @@ export function pickClosingLine(): string {
     return CLOSING_LINES[Math.floor(Math.random() * CLOSING_LINES.length)];
 }
 
-function readMaskedLine(prompt: string): Promise<string> {
-    process.stdout.write(prompt);
-    const stdin = process.stdin;
-    if (stdin.isTTY !== true) {
-        const rl = createInterface({ input: stdin, output: process.stdout, terminal: false });
-        return new Promise((resolve) => {
-            let settled = false;
-            const done = (line: string) => {
-                if (settled) return;
-                settled = true;
-                rl.close();
-                resolve(line);
-            };
-            rl.once("line", done);
-            rl.once("close", () => done(""));
-        });
-    }
+function readPipedLine(stdin: NodeJS.ReadStream): Promise<string> {
+    const rl = createInterface({ input: stdin, output: process.stdout, terminal: false });
+    return new Promise((resolve) => {
+        let settled = false;
+        const done = (line: string) => {
+            if (settled) return;
+            settled = true;
+            rl.close();
+            resolve(line);
+        };
+        rl.once("line", done);
+        rl.once("close", () => done(""));
+    });
+}
+
+function readMaskedKeys(stdin: NodeJS.ReadStream): Promise<string> {
     return new Promise((resolve) => {
         let buf = "";
         const cleanup = () => {
@@ -59,17 +58,13 @@ function readMaskedLine(prompt: string): Promise<string> {
             stdin.setRawMode(false);
             stdin.pause();
         };
-        const finish = () => {
-            cleanup();
-            process.stdout.write("\n");
-            resolve(buf);
-        };
         const onData = (chunk: Buffer) => {
-            const s = chunk.toString("utf8");
-            for (const ch of s) {
+            for (const ch of chunk.toString("utf8")) {
                 const code = ch.charCodeAt(0);
                 if (ch === "\r" || ch === "\n") {
-                    finish();
+                    cleanup();
+                    process.stdout.write("\n");
+                    resolve(buf);
                     return;
                 }
                 if (code === 3) {
@@ -77,14 +72,11 @@ function readMaskedLine(prompt: string): Promise<string> {
                     process.stdout.write("\n");
                     process.exit(130);
                 }
-                if (code === 127 || code === 8) {
-                    if (buf.length > 0) {
-                        buf = buf.slice(0, -1);
-                        process.stdout.write("\b \b");
-                    }
-                    continue;
+                if ((code === 127 || code === 8) && buf.length > 0) {
+                    buf = buf.slice(0, -1);
+                    process.stdout.write("\b \b");
                 }
-                if (code < 32) continue;
+                if (code < 32 || code === 127) continue;
                 buf += ch;
                 process.stdout.write("*");
             }
@@ -93,6 +85,24 @@ function readMaskedLine(prompt: string): Promise<string> {
         stdin.resume();
         stdin.on("data", onData);
     });
+}
+
+function readMaskedLine(prompt: string): Promise<string> {
+    process.stdout.write(prompt);
+    return process.stdin.isTTY === true ? readMaskedKeys(process.stdin) : readPipedLine(process.stdin);
+}
+
+async function ask(question: string): Promise<string> {
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    try {
+        return (await rl.question(question)).trim().toLowerCase();
+    } finally {
+        rl.close();
+    }
+}
+
+function declined(answer: string): boolean {
+    return answer === "n" || answer === "no";
 }
 
 type KeyFailureReason = "rejected_401" | "network_error" | "unexpected";
@@ -128,116 +138,108 @@ async function validateApiKey(apiKey: string): Promise<KeyCheck> {
     }
 }
 
+async function reuseSavedKey(): Promise<string | null> {
+    const saved = readApiKey();
+    if (!saved) return null;
+    process.stdout.write(`  Saved key found at ${dim(CREDENTIALS_PATH)}\n`);
+    process.stdout.write(`  ${dim("checking...")}\n`);
+    const check = await validateApiKey(saved);
+    if (!check.ok) {
+        process.stdout.write(red(`  saved key: ${check.message}\n`));
+        return null;
+    }
+    if (declined(await ask("  Reuse this key? [Y/n] "))) return null;
+    void emitSetupKeyResult("reused");
+    process.stdout.write(`  ${teal("●")} using saved key\n\n`);
+    return saved;
+}
+
+async function enterNewKey(): Promise<string | null> {
+    process.stdout.write(`  Get a key at ${dim("omnidim.io/api-management")}\n`);
+    let lastReason: KeyFailureReason | null = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+        const input = (await readMaskedLine("  API key: ")).trim();
+        if (!input) {
+            process.stdout.write(red("  empty input, try again\n"));
+            continue;
+        }
+        process.stdout.write(`  ${dim("checking...")}\n`);
+        const check = await validateApiKey(input);
+        if (check.ok) {
+            void emitSetupKeyResult("entered");
+            const path = writeApiKey(input);
+            process.stdout.write(`  ${teal("●")} key saved to ${dim(path)}\n\n`);
+            return input;
+        }
+        lastReason = check.reason;
+        process.stdout.write(red(`  ${check.message}, try again\n`));
+    }
+    void emitSetupKeyResult(keyOutcomeFromReason(lastReason));
+    process.stdout.write(red("\n  three failed attempts, aborting.\n"));
+    return null;
+}
+
+const MANUAL_ADD = "claude mcp add omnidim -- npx -y @omnidim-ai/mcp-server";
+
+function installForClients(targets: ClientTarget[], apiKey: string): { installed: number; failed: number } {
+    let installed = 0;
+    let failed = 0;
+    for (const t of targets) {
+        try {
+            t.install(apiKey);
+            installed++;
+            void emitSetupClientResult(t.id, "installed");
+            process.stdout.write(`  ${teal("●")} installed for ${t.name}\n`);
+        } catch (e) {
+            failed++;
+            const detail = describeInstallError(e);
+            void emitSetupClientResult(t.id, "failed", detail);
+            const msg = e instanceof Error ? e.message : String(e);
+            appendLog({ kind: "setup", step: "client_install", client: t.id, code: detail.error_code, message: msg });
+            process.stdout.write(red(`  failed for ${t.name}: ${msg}\n`));
+            process.stdout.write(dim(`    add manually: ${MANUAL_ADD}\n`));
+        }
+    }
+    return { installed, failed };
+}
+
+function printTelemetryNote(): void {
+    if (isTelemetryDisabled()) {
+        process.stdout.write(`\n  ${dim("Telemetry off")}\n`);
+        return;
+    }
+    process.stdout.write(`\n  ${dim("Anonymous usage data helps us improve the package.")}\n`);
+    process.stdout.write(
+        `  ${dim("Disable: npx -y @omnidim-ai/mcp-server telemetry disable")} ${dim("·")} ${dim("omnidim.io/privacy-policy#telemetry")}\n`,
+    );
+    void emitInstall();
+}
+
 export async function runSetup(): Promise<number> {
     await printAnimatedSetupBanner();
     void emitSetupStarted();
 
-    let rl: ReadlineInterface | null = null;
-    try {
-        let apiKey = "";
+    const apiKey = (await reuseSavedKey()) ?? (await enterNewKey());
+    if (!apiKey) return 1;
 
-        const saved = readApiKey();
-        if (saved) {
-            process.stdout.write(`  Saved key found at ${dim(CREDENTIALS_PATH)}\n`);
-            process.stdout.write(`  ${dim("checking...")}\n`);
-            const check = await validateApiKey(saved);
-            if (check.ok) {
-                rl = createInterface({ input: process.stdin, output: process.stdout });
-                const ans = (await rl.question("  Reuse this key? [Y/n] ")).trim().toLowerCase();
-                rl.close();
-                rl = null;
-                if (ans !== "n" && ans !== "no") {
-                    apiKey = saved;
-                    void emitSetupKeyResult("reused");
-                    process.stdout.write(`  ${teal("●")} using saved key\n\n`);
-                }
-            } else {
-                process.stdout.write(red(`  saved key: ${check.message}\n`));
-            }
-        }
-
-        if (!apiKey) {
-            process.stdout.write(`  Get a key at ${dim("omnidim.io/api-management")}\n`);
-            let lastReason: KeyFailureReason | null = null;
-            for (let i = 0; i < 3 && !apiKey; i++) {
-                const input = (await readMaskedLine("  API key: ")).trim();
-                if (!input) {
-                    process.stdout.write(red("  empty input, try again\n"));
-                    continue;
-                }
-                process.stdout.write(`  ${dim("checking...")}\n`);
-                const check = await validateApiKey(input);
-                if (check.ok) {
-                    apiKey = input;
-                    break;
-                }
-                lastReason = check.reason;
-                process.stdout.write(red(`  ${check.message}, try again\n`));
-            }
-            if (!apiKey) {
-                void emitSetupKeyResult(keyOutcomeFromReason(lastReason));
-                process.stdout.write(red("\n  three failed attempts, aborting.\n"));
-                return 1;
-            }
-
-            void emitSetupKeyResult("entered");
-            const path = writeApiKey(apiKey);
-            process.stdout.write(`  ${teal("●")} key saved to ${dim(path)}\n\n`);
-        }
-
-        const detected = buildTargets().filter((t) => t.detect());
-        if (detected.length === 0) {
-            void emitSetupFinished(0, 0);
-            process.stdout.write(`  ${dim("no MCP clients detected. Add manually:")}\n`);
-            process.stdout.write(`    claude mcp add omnidim -- npx -y @omnidim-ai/mcp-server\n\n`);
-            return 0;
-        }
-
-        process.stdout.write("  Detected:\n");
-        for (const t of detected) process.stdout.write(`    ${dim("•")} ${t.name}\n`);
-
-        rl = createInterface({ input: process.stdin, output: process.stdout });
-        const ans = (await rl.question("\n  Install for all? [Y/n] ")).trim().toLowerCase();
-        if (ans === "n" || ans === "no") {
-            void emitSetupFinished(0, 0);
-            return 0;
-        }
-
-        let installed = 0;
-        let failed = 0;
-        for (const t of detected) {
-            try {
-                t.install(apiKey);
-                installed++;
-                void emitSetupClientResult(t.id, "installed");
-                process.stdout.write(`  ${teal("●")} installed for ${t.name}\n`);
-            } catch (e) {
-                failed++;
-                const detail = describeInstallError(e);
-                void emitSetupClientResult(t.id, "failed", detail);
-                const msg = e instanceof Error ? e.message : String(e);
-                appendLog({ kind: "setup", step: "client_install", client: t.id, code: detail.error_code, message: msg });
-                process.stdout.write(red(`  failed for ${t.name}: ${msg}\n`));
-                process.stdout.write(
-                    dim(`    add manually: claude mcp add omnidim -- npx -y @omnidim-ai/mcp-server\n`),
-                );
-            }
-        }
-        void emitSetupFinished(installed, failed);
-        if (isTelemetryDisabled()) {
-            process.stdout.write(`\n  ${dim("Telemetry off")}\n`);
-        } else {
-            process.stdout.write(
-                `\n  ${dim("Anonymous usage data helps us improve the package.")}\n`,
-            );
-            process.stdout.write(
-                `  ${dim("Disable: npx -y @omnidim-ai/mcp-server telemetry disable")} ${dim("·")} ${dim("omnidim.io/privacy-policy#telemetry")}\n`,
-            );
-            void emitInstall();
-        }
-        process.stdout.write(`\n     ${italicDim(pickClosingLine())}\n\n`);
+    const detected = buildTargets().filter((t) => t.detect());
+    if (detected.length === 0) {
+        void emitSetupFinished(0, 0);
+        process.stdout.write(`  ${dim("no MCP clients detected. Add manually:")}\n`);
+        process.stdout.write(`    ${MANUAL_ADD}\n\n`);
         return 0;
-    } finally {
-        rl?.close();
     }
+
+    process.stdout.write("  Detected:\n");
+    for (const t of detected) process.stdout.write(`    ${dim("•")} ${t.name}\n`);
+    if (declined(await ask("\n  Install for all? [Y/n] "))) {
+        void emitSetupFinished(0, 0);
+        return 0;
+    }
+
+    const { installed, failed } = installForClients(detected, apiKey);
+    void emitSetupFinished(installed, failed);
+    printTelemetryNote();
+    process.stdout.write(`\n     ${italicDim(pickClosingLine())}\n\n`);
+    return 0;
 }
