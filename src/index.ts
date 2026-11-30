@@ -1110,13 +1110,16 @@ agent are removed.
 Use \`provider=featured\` for OmniDimension voices in the order the dashboard
 shows them.
 
-Each voice keeps its own \`service\`: save it as the agent's voice provider. A
-provider your organization cannot use returns a 400. Cartesia and ElevenLabs
-support filtering by name, language, accent and gender. Other providers
-support pagination only.
+Omit \`provider\` to search every voice your organization can use. To see
+which providers your organization has enabled, call \`listTTSProviders\`.
+
+Each voice keeps its own \`service\`: save it as the agent's voice provider. An
+unknown provider, or one your organization cannot use, returns a 400 whose
+message lists the providers you can use. Cartesia supports filtering by name,
+language, accent and gender. Other providers support pagination only.
 
 (Tags: Providers)`,
-    inputSchema: {"type":"object","properties":{"provider":{"type":"string","description":"Provider to list voices from. Omit to list every voice your organization can use.\n`featured` lists OmniDimension voices. A provider your organization cannot use\nreturns a 400.\n"},"search":{"type":"string","description":"Substring match against voice name or description. Cartesia and ElevenLabs."},"language":{"type":"string","description":"ISO language code (e.g. `en`, `hi`, `es`). Cartesia and ElevenLabs."},"accent":{"type":"string","description":"Accent label (e.g. `american`, `british`). Cartesia and ElevenLabs."},"gender":{"type":"string","enum":["male","female"],"description":"Filter voices by gender. Cartesia and ElevenLabs."},"page":{"type":"integer","minimum":1,"default":1,"description":"1-indexed page number."},"page_size":{"type":"integer","minimum":1,"default":30,"maximum":100,"description":"Voices per page. Capped at 100."}}},
+    inputSchema: {"type":"object","properties":{"provider":{"type":"string","enum":["featured","cartesia","deepgram","google","rime","playht","hume","inworld","sarvam","smallest","vartaloop"],"description":"Provider to list voices from. Omit to list every voice your organization can use.\n`featured` lists OmniDimension voices. A provider your organization cannot use\nreturns a 400; `listTTSProviders` shows the enabled ones.\n"},"search":{"type":"string","description":"Substring match against voice name or description. Cartesia only."},"language":{"type":"string","description":"ISO language code (e.g. `en`, `hi`, `es`). Cartesia only."},"accent":{"type":"string","description":"Accent label (e.g. `american`, `british`). Cartesia only."},"gender":{"type":"string","enum":["male","female"],"description":"Filter voices by gender. Cartesia only."},"page":{"type":"integer","minimum":1,"default":1,"description":"1-indexed page number."},"page_size":{"type":"integer","minimum":1,"default":30,"maximum":100,"description":"Voices per page. Capped at 100."}}},
     method: "get",
     pathTemplate: "/providers/voices",
     executionParameters: [{"name":"provider","in":"query"},{"name":"search","in":"query"},{"name":"language","in":"query"},{"name":"accent","in":"query"},{"name":"gender","in":"query"},{"name":"page","in":"query"},{"name":"page_size","in":"query"}],
