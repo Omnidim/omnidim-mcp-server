@@ -15,7 +15,6 @@ export function packageVersion(): string {
     }
 }
 
-// The backend reads this to tell MCP traffic from raw API calls.
 export const USER_AGENT = `omnidim-mcp-server/${packageVersion()}`;
 
 const bold = (s: string): string => `\x1b[1m${s}\x1b[0m`;
@@ -72,7 +71,6 @@ export async function printAnimatedSetupBanner(): Promise<void> {
         printSetupBanner();
         return;
     }
-    // Wide TTY: show the full branded wordmark instead of the spinner line.
     const wordmark = renderWordmark(process.stdout.columns);
     if (wordmark) {
         process.stdout.write("\n" + wordmark + "\n\n");
@@ -119,8 +117,6 @@ export const LIST_KEYS = [
     "items",
 ];
 
-// Reseller list endpoints return child orgs' plaintext api_key values.
-// Strip them before they reach the model.
 export function redactSensitive(value: unknown): unknown {
     if (Array.isArray(value)) return value.map(redactSensitive);
     if (value && typeof value === "object") {
@@ -144,7 +140,6 @@ export function findList(data: unknown): { arr: unknown[]; key: string | null } 
     return null;
 }
 
-// Call logs without their per-turn `interactions`, which are most of a call log's size.
 function withoutTurnDetail(data: unknown): unknown | null {
     const list = findList(data);
     const rows = list ? list.arr : [data];
@@ -158,16 +153,11 @@ function withoutTurnDetail(data: unknown): unknown | null {
     return list.key ? { ...(data as Record<string, unknown>), [list.key]: slim } : slim;
 }
 
-// Trim responses to fit a model context budget: call log turn detail first, then
-// list rows. Other single resources are never trimmed; an oversized getAgent etc.
-// is handled by the MCP client (spill-to-file + chunked read).
-
 export function trimLargeResponse(data: unknown): { text: string; note?: string } {
     let redacted = redactSensitive(data);
     let full = JSON.stringify(redacted, null, 2);
     if (full.length <= MAX_LIST_CHARS) return { text: full };
 
-    // Turn detail goes before rows or a cut, so transcript, recording and cost always arrive.
     const slim = withoutTurnDetail(redacted);
     const dropNote = slim !== null ? " Left out per-turn detail (interactions)." : "";
     if (slim !== null) {
@@ -208,9 +198,6 @@ export function trimLargeResponse(data: unknown): { text: string; note?: string 
 
 const NAMED_STATUSES = new Set([400, 401, 403, 404, 409, 422, 429, 500, 502, 503]);
 
-// Map a thrown tool-call error to a low-cardinality category for telemetry.
-// Duck-typed on the axios error shape so this stays testable without axios.
-// Returns a status/network/timeout category, never a URL, body, or input.
 export function classifyToolError(error: unknown): string {
     if (error && typeof error === "object") {
         const e = error as {
@@ -235,7 +222,6 @@ export function classifyToolError(error: unknown): string {
     return "unknown";
 }
 
-/** The server's id for a failed request, for the error text a user copies into a support ticket. */
 export function requestIdNote(headers: unknown): string {
     if (!headers || typeof headers !== "object") return "";
     const h = headers as { get?: (name: string) => unknown } & Record<string, unknown>;

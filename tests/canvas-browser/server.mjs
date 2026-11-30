@@ -1,11 +1,8 @@
-// Stands in for the chat app's server side: serves the test host page and the canvas, and answers the
-// canvas's tool calls from fixture.json, refusing stale revisions like the real API. No network, no API key.
 import { readFileSync } from "node:fs";
 import http from "node:http";
 
 import { WORKFLOW_CANVAS_HTML, WORKFLOW_CANVAS_URI } from "../../build/workflow-canvas.js";
 
-// A real chat app reads the canvas address from showWorkflow's _meta; the test host gets it filled in.
 const HOST = readFileSync(new URL("host.html", import.meta.url), "utf8").replace("__CANVAS_URI__", WORKFLOW_CANVAS_URI);
 const FIXTURE = readFileSync(new URL("fixture.json", import.meta.url), "utf8");
 
@@ -74,7 +71,6 @@ export function startServer() {
         throw new Error("Method not found: " + msg.method);
     }
 
-    // Test controls: the next getWorkflow, validateWorkflow or editWorkflow waits `ms`; the next edit fails.
     const controls = {
         "/reset": () => reset(),
         "/seen": () => seen,

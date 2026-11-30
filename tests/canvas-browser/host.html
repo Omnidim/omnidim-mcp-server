@@ -24,8 +24,6 @@
   <div id="log"></div>
 </main>
 <script>
-// A minimal MCP Apps host, like a chat app embedding the canvas: it relays the canvas's tool calls to
-// the test server and logs what the canvas sends to the chat. ?wf=<id>&theme=dark&delay=<ms of a late result>
 const params = new URLSearchParams(location.search);
 const theme = params.get("theme") || "light";
 const WF = Number(params.get("wf"));

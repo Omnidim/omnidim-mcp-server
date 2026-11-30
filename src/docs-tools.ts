@@ -1,10 +1,7 @@
-// searchDocs and readDoc: answers from the public docs at docs.omnidim.io, no account data.
-// Same tools as the hosted server's app/services/docs.py.
 import { USER_AGENT } from "./helpers.js";
 
 const DOCS_ORIGIN = "https://docs.omnidim.io";
 const MAX_DOC_CHARS = 25_000;
-// One segment per path part: letters, digits, dash, underscore, dot (never a bare "." or "..").
 const DOC_PATH_RE = /^\/docs(\/(?!\.{1,2}(\/|$))[A-Za-z0-9._-]+)*\/?$/;
 
 const DOCS_TOOLS = [
@@ -50,11 +47,9 @@ export function addDocsTools(map: Map<string, any>): void {
     }
 }
 
-// The /docs/ path of a docs.omnidim.io page url or path, or null for anything else.
 export function docPath(raw: unknown): string | null {
     if (typeof raw !== "string") return null;
     const trimmed = raw.trim();
-    // A full url must be exactly this origin; anything left must then be a /docs/ path.
     const full = /^https:\/\/docs\.omnidim\.io(\/.*)?$/s.exec(trimmed);
     const rest = full ? (full[1] ?? "") : trimmed;
     let path: string;
@@ -63,7 +58,6 @@ export function docPath(raw: unknown): string | null {
     } catch {
         return null;
     }
-    // The docs site redirects a trailing slash; asking for the final url saves a round trip.
     return DOC_PATH_RE.test(path) ? path.replace(/\/+$/, "") || "/docs" : null;
 }
 
@@ -77,7 +71,6 @@ function upstreamError(status: number): Result {
 }
 
 async function get(fetchImpl: typeof fetch, url: string, headers: Record<string, string> = {}): Promise<Response> {
-    // The user's API key never goes to the docs site: these requests carry no Authorization.
     return fetchImpl(url, { headers: { "User-Agent": USER_AGENT, ...headers }, signal: AbortSignal.timeout(15_000) });
 }
 
@@ -86,7 +79,6 @@ export async function callDocsTool(name: string, args: Record<string, unknown>, 
         if (name === "searchDocs") {
             const query = typeof args.query === "string" ? args.query.trim().slice(0, 200) : "";
             if (!query) return fail("searchDocs needs a query.");
-            // /api/spotlight ranks pages the way the docs site's own search and chat do.
             const res = await get(fetchImpl, `${DOCS_ORIGIN}/api/spotlight?${new URLSearchParams({ q: query })}`);
             if (res.status !== 200) return upstreamError(res.status);
             const hits = (await res.json()) as Array<{ url?: unknown; title?: unknown; description?: unknown }>;

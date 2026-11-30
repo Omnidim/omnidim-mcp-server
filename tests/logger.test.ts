@@ -7,7 +7,6 @@ let readLogTail: (n?: number) => string[];
 let scrubSecrets: (s: string) => string;
 
 beforeEach(async () => {
-    // Stub both so os.homedir() redirects on POSIX (HOME) and Windows (USERPROFILE).
     const tmp = mkdtempSync(`${tmpdir()}/omni-log-`);
     vi.stubEnv("HOME", tmp);
     vi.stubEnv("USERPROFILE", tmp);

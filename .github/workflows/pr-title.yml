@@ -1,7 +1,5 @@
 name: pr-title
 
-# Squash merges make the PR title the commit, and release-please writes the
-# changelog from it, so the title must be a conventional commit.
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]

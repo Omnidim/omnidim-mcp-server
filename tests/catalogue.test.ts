@@ -3,8 +3,6 @@ import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-// Regression guard on the generated catalogue: regen must honor the shared
-// exposure config and keep the embedded instructions in sync with it.
 const src = readFileSync(resolve(__dirname, "../src/index.ts"), "utf8");
 
 const EXCLUDED_TOOLS = [
@@ -17,8 +15,6 @@ const EXCLUDED_TOOLS = [
     "stopSimulation",
     "enhancePrompt",
     "createClonedVoice",
-    // Reseller operations: admin-level, several move money, KYC ones relay
-    // identity documents. Each is `x-mcp: {hidden: ...}` in the spec.
     "listChildOrganizations",
     "addUser",
     "setUserAccessControl",
@@ -75,9 +71,6 @@ describe("generated tool catalogue", () => {
         expect(src).toContain('"timezone":{"type":"string","description":"IANA timezone');
     });
 
-    // Three places carry the version: package.json, the registry manifest,
-    // and SERVER_VERSION (what initialize, the banner, and telemetry report).
-    // Each has drifted before when a release bumped only package.json.
     it("keeps every declared version in step with the package version", () => {
         const pkg = JSON.parse(readFileSync(resolve(__dirname, "../package.json"), "utf8"));
         const manifest = JSON.parse(readFileSync(resolve(__dirname, "../server.json"), "utf8"));
@@ -85,7 +78,6 @@ describe("generated tool catalogue", () => {
         for (const entry of manifest.packages) {
             expect(entry.version, entry.identifier).toBe(pkg.version);
         }
-        // The marker lets release-please bump this line in the release PR.
         expect(src).toContain(`export const SERVER_VERSION = "${pkg.version}"; // x-release-please-version`);
     });
 

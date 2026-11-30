@@ -166,7 +166,6 @@ describe("trimLargeResponse", () => {
         expect(result.text).not.toMatch(/sk_secret_\d/);
     });
 
-    // A 20-turn call log measured 38,015 chars, 26,295 of them `interactions` (2026-11-20).
     const callLog = (id: number, turns = 20) => ({
         id,
         call_conversation: "user: hello\nbot: hi there\n".repeat(60),

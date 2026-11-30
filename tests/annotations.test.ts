@@ -22,7 +22,6 @@ describe("toolAnnotations", () => {
     });
 
     it("marks deletes and removals destructive but not open-world", () => {
-        // regenerateClonedVoiceSample overwrites the only sample of a cloned voice.
         for (const name of ["deleteAgent", "cancelBulkCall", "detachPhoneNumber", "regenerateClonedVoiceSample"]) {
             const a = toolAnnotations({ name, method: "post" });
             expect(a.destructiveHint, name).toBe(true);
@@ -91,8 +90,6 @@ describe("toolAnnotations", () => {
         expect(toolAnnotations({ name: "previewWhatsappNumbers", method: "post" }).readOnlyHint).toBe(true);
     });
 
-    // Titles come from each operation's x-mcp block through regen. Without this
-    // guard a tool whose marks did not land ships with no display name.
     it("titles every tool in the generated catalogue", () => {
         const src = readFileSync(resolve(__dirname, "../src/index.ts"), "utf8");
         const names = [...src.matchAll(/^\s{2}\["(\w+)", \{$/gm)].map((m) => m[1]);

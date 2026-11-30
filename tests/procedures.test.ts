@@ -133,7 +133,6 @@ describe("reference resources", () => {
         for (const name of ["sarvam", "deepgram", "smallest", "eleven_labs"]) expect(t.toLowerCase()).not.toContain(name);
     });
 
-    // New accounts lack Azure STT and ElevenLabs TTS, so steering to them fails the agent save.
     it("steers to models every account has", () => {
         const cfg = getResourceText("omnidim://reference/agent-config") ?? "";
         expect(cfg).toContain("flat top-level arguments");
@@ -145,8 +144,6 @@ describe("reference resources", () => {
         expect(provision).toContain('"provider": "soniox"');
     });
 
-    // OmniDimension voices are our top picks per language. A Cartesia `search` never finds
-    // them, so the only way in is listVoices provider=featured.
     it("leads with OmniDimension voices", () => {
         const texts = [
             getResourceText("omnidim://guide/routing") ?? "",
@@ -175,7 +172,7 @@ describe("build_workflow prompt and workflows guide", () => {
         const t = getPromptText("build_workflow", { goal: "Follow up interested leads on WhatsApp" }) ?? "";
         expect(t).toContain("Follow up interested leads on WhatsApp");
         expect(t).toContain("omnidim://guide/workflows");
-        expect(t).toContain("for real"); // test runs send real messages; the model must ask first
+        expect(t).toContain("for real");
     });
 
     it("covers building end to end", () => {
@@ -199,8 +196,6 @@ describe("build_workflow prompt and workflows guide", () => {
         expect(guide).toContain("overwrites");
     });
 
-    // The guide and prompt steer the model by tool name. A renamed operation
-    // must fail here, not leave the model calling a tool the server does not have.
     it("names only tools that exist", () => {
         const guide = getResourceText("omnidim://guide/workflows") ?? "";
         const prompt = getPromptText("build_workflow", { goal: "x" }) ?? "";
@@ -213,8 +208,6 @@ describe("build_workflow prompt and workflows guide", () => {
 });
 
 describe("reseller client selection", () => {
-    // user_id lets a reseller key act for another client. It must never be
-    // reachable from an LLM-driven tool, as a query param or a body property.
     it("exposes no user_id on any tool", () => {
         const src = readFileSync(resolve(__dirname, "../src/index.ts"), "utf8");
         expect(src).not.toContain("user_id");

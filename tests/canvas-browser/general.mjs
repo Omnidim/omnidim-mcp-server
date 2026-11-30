@@ -1,10 +1,8 @@
-// Loading, drawing, a move, a conflict, panel edits and delete, in one session like a user's.
 import { api, openCanvas } from "./harness.mjs";
 
 export default async function general({ browser, base, check }) {
     const { seen, draft, claudeEdits } = api(base);
 
-    // A host that hands the result over 5s late: placeholder first, Full screen works, graph loads itself.
     {
         const { page, app, errors } = await openCanvas(browser, base, { query: "&delay=5000" });
         await page.waitForTimeout(300);
@@ -20,12 +18,11 @@ export default async function general({ browser, base, check }) {
 
     const { page, app, pick, errors } = await openCanvas(browser, base);
     await app.locator("g.node").first().waitFor({ timeout: 10000 });
-    await app.locator("g.node.invalid").first().waitFor({ timeout: 5000 }).catch(() => {});
+    await app.locator("g.node.invalid").first().waitFor({ timeout: 5000 }).catch((e) => { if (e.name !== "TimeoutError") throw e; });
     check("load: bottom bar hidden when nothing failed", await app.locator("#notice").isHidden());
     check("load: node with validation errors has a red border", (await app.locator('g.node.invalid[aria-label^="WhatsApp (warm)"]').count()) === 1);
     check("load: header counts the problems", ((await app.locator("#issues").textContent()) || "").includes("2 problems"));
 
-    // Drag: arrows follow during the drag; the edit carries the revision in both argument shapes.
     const edgeBefore = await app.locator("path.edge").first().getAttribute("d");
     const box = await app.locator('g.node[aria-label^="Webhook In"]').boundingBox();
     await page.mouse.move(box.x + 30, box.y + 15);
@@ -40,7 +37,6 @@ export default async function general({ browser, base, check }) {
     const trig = (await draft()).nodes.find((n) => n.id === "trigger");
     check("drag: new position stored", trig.position.y > 250, JSON.stringify(trig.position));
 
-    // Claude edits in between: the canvas's stale move is refused and explained in one sentence.
     await claudeEdits([{ op: "move_node", id: "email_cold", position: { x: 650, y: 420 } }]);
     const b2 = await app.locator('g.node[aria-label^="Route by lead_score"]').boundingBox();
     await page.mouse.move(b2.x + 30, b2.y + 15); await page.mouse.down();
@@ -49,7 +45,6 @@ export default async function general({ browser, base, check }) {
     const msg = (await app.locator("#notice").textContent()) || "";
     check("conflict: stale edit refused with a plain sentence", !msg.includes("{") && msg.includes("changed since you read it"), msg);
 
-    // Rename and change settings from the panel.
     await pick("Email (cold)");
     await app.locator("#n-label").fill("Email: cold nurture");
     const cfg = JSON.parse(await app.locator("#n-config").inputValue());
@@ -62,14 +57,12 @@ export default async function general({ browser, base, check }) {
     check("edit: settings change stored", cold.config.subject === "More about OmniDimension");
     check("edit: an old failure message clears after a save works", await app.locator("#notice").isHidden(), await app.locator("#notice").textContent());
 
-    // Invalid JSON in settings is caught before sending.
     await app.locator("#n-config").fill("{ not json");
     const before = (await seen()).length;
     await app.locator("#save").click();
     await page.waitForTimeout(300);
     check("edit: bad JSON is refused before saving", (await seen()).length === before && ((await app.locator("#notice").textContent()) || "").includes("not valid JSON"));
 
-    // Delete needs two clicks; the node and its arrows go away.
     await pick("Wait 30 min");
     const edgesBefore = await app.locator("path.edge").count();
     await app.locator("#delete").click();

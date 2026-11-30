@@ -5,8 +5,6 @@ import { describe, expect, it } from "vitest";
 
 import { MERGE_GROUPS, MERGE_MEMBERS } from "../src/tool-merges.js";
 
-// The README tools table is the first thing a visitor and a directory reviewer read,
-// and it went stale before (it listed excluded reseller tools and missed workflows).
 const toolSources = ["index.ts", "workflow-canvas.ts", "docs-tools.ts"].map((f) =>
     readFileSync(resolve(__dirname, "../src", f), "utf8"),
 );

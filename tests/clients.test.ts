@@ -15,7 +15,6 @@ afterEach(() => {
     rmSync(home, { recursive: true, force: true });
 });
 
-// A fake host rooted at the temp home so no real machine path is touched.
 function host(platform: NodeJS.Platform): HostEnv {
     return {
         platform,
@@ -61,7 +60,6 @@ describe("per-OS config paths", () => {
         const t = target(env, "vscode");
         t.install("sk_test");
         expect(existsSync(join(home, "AppData", "Roaming", "Code", "User", "mcp.json"))).toBe(true);
-        // Claude Desktop target exists on Windows and points under %APPDATA%.
         const cd = target(env, "claude_desktop");
         cd.install("sk_test");
         expect(existsSync(join(home, "AppData", "Roaming", "Claude", "claude_desktop_config.json"))).toBe(true);
@@ -116,7 +114,7 @@ describe("create-if-missing and merge", () => {
         const env = host("darwin");
         const path = join(home, ".cursor", "mcp.json");
         mkdirSync(join(home, ".cursor"), { recursive: true });
-        writeFileSync(path, "  \n"); // the "Unexpected end of JSON input" case
+        writeFileSync(path, "  \n");
         target(env, "cursor").install("sk_test");
         expect(readJson(path).mcpServers.omnidim.command).toBe("npx");
     });

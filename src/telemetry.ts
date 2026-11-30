@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 
 import { classifyToolError, packageVersion } from "./helpers.js";
 import { appendLog } from "./logger.js";
+import { isNetworkError, unlessFsError } from "./expected-errors.js";
 
 const ENDPOINT = "https://mcp.omnidim.io/api/telemetry/event";
 const CONFIG_DIR = join(homedir(), ".config", "omnidim");
@@ -36,21 +37,13 @@ export function telemetryStatus(): { disabled: boolean; reason: string } {
 }
 
 function loadOrCreateInstallId(): string {
-    try {
-        // Read directly and let a missing file throw, rather than
-        // exists-then-read, which races against a concurrent write.
-        const v = readFileSync(INSTALL_ID_PATH, "utf8").trim();
-        if (v.length >= 8 && v.length <= 64) return v;
-    } catch {
-        // fall through to create a fresh one
-    }
+    const saved = unlessFsError(() => readFileSync(INSTALL_ID_PATH, "utf8").trim(), "");
+    if (saved.length >= 8 && saved.length <= 64) return saved;
     const id = randomUUID();
-    try {
+    unlessFsError(() => {
         mkdirSync(dirname(INSTALL_ID_PATH), { recursive: true });
         writeFileSync(INSTALL_ID_PATH, id, { mode: 0o600 });
-    } catch {
-        // anonymous, ephemeral if filesystem isn't writable
-    }
+    }, undefined);
     return id;
 }
 
@@ -70,7 +63,6 @@ function baseFields(): BaseFields {
     };
 }
 
-// Fire-and-forget sends tracked so the setup command can wait for them before process.exit.
 const pending = new Set<Promise<void>>();
 
 export async function flushTelemetry(): Promise<void> {
@@ -102,8 +94,8 @@ async function doSend(event: string, extra: Record<string, unknown>): Promise<vo
             body: JSON.stringify(body),
             signal: controller.signal,
         });
-    } catch {
-        // telemetry failures must never affect the actual user experience
+    } catch (e) {
+        if (!isNetworkError(e)) appendLog({ kind: "telemetry", error: classifyToolError(e) });
     } finally {
         clearTimeout(timer);
     }
@@ -114,10 +106,6 @@ export interface SanitizedError {
     error_code: string;
 }
 
-// Reduce any thrown value to two low-cardinality, non-identifying fields.
-// Never returns a message, stack, path, or payload, since those can carry
-// usernames and file paths. Node's documented errno strings (ENOENT,
-// EACCES, ...) and the error constructor name are safe to keep.
 export function sanitizeError(error: unknown): SanitizedError {
     if (error && typeof error === "object") {
         const e = error as { name?: unknown; code?: unknown; constructor?: { name?: string } };
@@ -194,13 +182,8 @@ interface ToolStat {
 
 const toolStats = new Map<string, ToolStat>();
 let sessionStartMs: number | null = null;
-// Guards against one session reporting twice (a crash racing graceful
-// shutdown), which would otherwise log an empty ghost event.
 let terminated = false;
 
-// outcome is "ok" for a successful call, otherwise a category code
-// ("http_401", "network", "timeout", "validation", "upstream_html",
-// "no_api_key", "unknown"). Never a tool's input or output.
 export function recordToolResult(name: string, outcome: string): void {
     let stat = toolStats.get(name);
     if (!stat) {
@@ -215,8 +198,6 @@ export function recordToolResult(name: string, outcome: string): void {
     }
 }
 
-// Catch-path helper: classify the error, count it in the session summary,
-// and append the real (local-only) message to the diagnostics log.
 export function recordToolError(name: string, error: unknown): void {
     const code = classifyToolError(error);
     recordToolResult(name, code);
@@ -259,8 +240,6 @@ export async function emitSessionEnd(payload: SessionSummary): Promise<void> {
     await send("session_end", { ...payload });
 }
 
-// Fires on a crash so the session still terminates with a record carrying
-// its tool-call summary; a clean session_end never runs on a crash path.
 export async function emitSessionCrash(error: unknown): Promise<void> {
     if (terminated) return;
     terminated = true;

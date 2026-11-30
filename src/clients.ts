@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -8,14 +8,11 @@ import { sanitizeError, type SanitizedError } from "./telemetry.js";
 const PKG = "@omnidim-ai/mcp-server";
 const NPX_ARGS = ["-y", PKG];
 
-// The host paths targets are resolved against. Injected (rather than read
-// from the process at import time) so tests can simulate any OS and a clean
-// machine without touching the real one.
 export interface HostEnv {
     platform: NodeJS.Platform;
     home: string;
-    appData: string; // Windows %APPDATA%
-    xdgConfig: string; // Linux ~/.config
+    appData: string;
+    xdgConfig: string;
 }
 
 export function currentHostEnv(): HostEnv {
@@ -31,15 +28,10 @@ export function currentHostEnv(): HostEnv {
 export interface ClientTarget {
     name: string;
     id: string;
-    // App is considered installed when this returns true. Keyed off the
-    // app's own directory/binary, not its MCP config file: a fresh install
-    // has the app but no config file yet, and we create the file ourselves.
     detect: () => boolean;
     install: (apiKey: string) => void;
 }
 
-// Carries a sanitized failure category so the setup funnel can report why a
-// client install failed without shipping the raw message (which holds paths).
 class ClientInstallError extends Error {
     readonly errorCode: string;
     readonly errorClass: string;
@@ -53,7 +45,6 @@ class ClientInstallError extends Error {
     }
 }
 
-// Reduce a caught install error to the sanitized fields the funnel reports.
 export function describeInstallError(e: unknown): SanitizedError & { exit_code?: number } {
     if (e instanceof ClientInstallError) {
         return { error_class: e.errorClass, error_code: e.errorCode, exit_code: e.exitCode };
@@ -61,8 +52,6 @@ export function describeInstallError(e: unknown): SanitizedError & { exit_code?:
     return sanitizeError(e);
 }
 
-// Most clients read `mcpServers`; VS Code reads `servers` and wants an
-// explicit transport `type`. Both take the same npx command shape.
 function mcpServersEntry(apiKey: string): Record<string, unknown> {
     return { command: "npx", args: NPX_ARGS, env: { OMNIDIM_API_KEY: apiKey } };
 }
@@ -70,8 +59,6 @@ function vscodeEntry(apiKey: string): Record<string, unknown> {
     return { type: "stdio", command: "npx", args: NPX_ARGS, env: { OMNIDIM_API_KEY: apiKey } };
 }
 
-// Filesystem errno -> a specific, PII-free error category. Lets telemetry say
-// "permission denied" vs "disk full" vs "read-only" instead of one vague code.
 const FS_ERROR_CODES: Record<string, string> = {
     EACCES: "config_permission_denied",
     EPERM: "config_permission_denied",
@@ -89,11 +76,6 @@ function fsError(e: unknown, fallback: string): ClientInstallError {
     );
 }
 
-// Read a client's existing config. A missing OR empty/whitespace-only file is
-// treated as a fresh `{}` rather than an error: a created-but-unwritten config
-// file is a common state (the cause of "Unexpected end of JSON input"). A file
-// holding valid JSON that isn't an object is also reset, since we can't merge
-// a server map into it. Only genuinely malformed JSON is a hard failure.
 function readConfig(configPath: string): Record<string, unknown> {
     if (!existsSync(configPath)) return {};
     let raw: string;
@@ -117,9 +99,6 @@ function readConfig(configPath: string): Record<string, unknown> {
     }
 }
 
-// Merge our server entry into a JSON config under `topKey`, creating the file
-// and parent directory if absent and preserving any other servers already
-// there. Failures surface as a sanitized category for the setup funnel.
 function upsertConfig(configPath: string, topKey: string, entry: Record<string, unknown>): void {
     const config = readConfig(configPath);
     const servers = ((config[topKey] as Record<string, unknown>) ?? {}) as Record<string, unknown>;
@@ -134,13 +113,8 @@ function upsertConfig(configPath: string, topKey: string, entry: Record<string, 
 }
 
 function installClaudeCode(apiKey: string): void {
+    spawnSync("claude", ["mcp", "remove", "omnidim", "--scope", "user"], { stdio: "ignore" });
     try {
-        execFileSync("claude", ["mcp", "remove", "omnidim", "--scope", "user"], { stdio: "ignore" });
-    } catch {
-        // not registered, fine
-    }
-    try {
-        // Name before the variadic -e so commander doesn't gobble it as an env value.
         execFileSync(
             "claude",
             [
@@ -162,7 +136,6 @@ function installClaudeCode(apiKey: string): void {
     }
 }
 
-// Claude Code is present if it has written its config or the CLI resolves.
 function hasClaudeCli(env: HostEnv): boolean {
     if (existsSync(join(env.home, ".claude.json"))) return true;
     try {
@@ -173,7 +146,6 @@ function hasClaudeCli(env: HostEnv): boolean {
     }
 }
 
-// macOS / Windows app-support dir for Claude Desktop (no official Linux build).
 function claudeDesktopDir(env: HostEnv): string | null {
     if (env.platform === "darwin") {
         return join(env.home, "Library", "Application Support", "Claude");
@@ -194,8 +166,6 @@ function vscodeUserDir(env: HostEnv): string {
     return join(env.xdgConfig, "Code", "User");
 }
 
-// Resolve the install targets for the given host. Paths differ per platform,
-// so this is computed at call time rather than as a static table.
 export function buildTargets(env: HostEnv = currentHostEnv()): ClientTarget[] {
     const targets: ClientTarget[] = [
         {

@@ -23,7 +23,6 @@ describe("read-only mode", () => {
         for (const name of map.keys()) expect(toolAnnotations({ name, method: "get" }).readOnlyHint).toBe(true);
     });
 
-    // index.ts is generated: this guards the regen patch that applies the filter before tools are served.
     it("is applied to the served tool map", () => {
         const src = readFileSync(resolve(__dirname, "..", "src", "index.ts"), "utf8");
         const filter = src.indexOf("if (readOnlyMode()) keepReadOnlyTools(toolDefinitionMap);");

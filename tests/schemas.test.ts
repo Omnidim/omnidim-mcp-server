@@ -3,12 +3,10 @@ import { describe, expect, it } from "vitest";
 import { buildToolSchema } from "../src/tool-schema.js";
 
 const schemas: any[] = readFileSync(new URL("../src/index.ts", import.meta.url), "utf8")
-    .split(/\r?\n/) // Windows checkouts have CRLF line endings
+    .split(/\r?\n/)
     .filter((line) => line.startsWith("    inputSchema: {"))
     .map((line) => JSON.parse(line.slice("    inputSchema: ".length).replace(/,$/, "")));
 
-// A tool whose schema fails to build used to fall back to "accept anything",
-// which silently turned off argument checks (dispatchCall and createSession did).
 describe("tool input schemas", () => {
     it("finds the generated tool schemas", () => {
         expect(schemas.length).toBeGreaterThan(50);

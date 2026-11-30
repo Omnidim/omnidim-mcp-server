@@ -3,8 +3,6 @@ import { resolve } from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-// Drives one real tool call through the server and reads the request axios was given.
-// The backend reads this header to tell MCP traffic from raw API calls.
 const h = vi.hoisted(() => {
     process.env.OMNIDIM_API_KEY = "sk_test_user_agent";
     return {

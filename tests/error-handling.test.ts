@@ -3,10 +3,6 @@ import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-// Regression guard: every error return in executeApiTool must set isError:true
-// so MCP clients can tell a failed call from a success. The success return must
-// NOT set it. These are applied as regen.mjs patches; this test fails if a
-// regen drops them.
 const src = readFileSync(resolve(__dirname, "../src/index.ts"), "utf8");
 
 describe("executeApiTool error signalling", () => {
