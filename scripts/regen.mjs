@@ -264,7 +264,7 @@ if (!src.includes(bannerAnchor)) {
 }
 src = src.replace(
   bannerAnchor,
-  `${bannerAnchor}\nimport { readApiKey } from "./credentials.js";\nimport { isInteractive, printInteractiveHelp, startupBanner } from "./banner.js";\nimport { USER_AGENT } from "./package-info.js";\nimport { trimLargeResponse } from "./response-trim.js";\nimport { requestIdNote } from "./tool-errors.js";\nimport { beginSession, emitSessionCrash, emitSessionEnd, endSession, recordToolError, recordToolResult } from "./telemetry.js";\nimport { READ_GUIDE_INSTRUCTION, addGuideTool, callGuideTool, isGuideTool, registerProcedures } from "./procedures.js";\nimport { keepReadOnlyTools, readOnlyMode, toolAnnotations } from "./tool-annotations.js";\nimport { addShowWorkflow, toolMeta } from "./workflow-canvas.js";\nimport { addDocsTools, callDocsTool, isDocsTool } from "./docs-tools.js";\nimport { flatInputSchema, nestBodyArgs } from "./flat-args.js";\nimport { foldMergedTools, isMergedTool, pickMergedAction, unknownToolMessage } from "./merged-tools.js";\nimport { notifyUpdates } from "./update-notifier.js";\n`
+  `${bannerAnchor}\nimport { readApiKey } from "./credentials.js";\nimport { isInteractive, printInteractiveHelp, startupBanner } from "./banner.js";\nimport { USER_AGENT } from "./package-info.js";\nimport { trimLargeResponse } from "./response-trim.js";\nimport { requestIdNote } from "./tool-errors.js";\nimport { beginSession, emitSessionCrash, emitSessionEnd, endSession, recordToolError, recordToolResult } from "./telemetry.js";\nimport { READ_GUIDE_INSTRUCTION, addGuideTool, callGuideTool, isGuideTool, registerProcedures } from "./procedures.js";\nimport { keepReadOnlyTools, readOnlyMode, toolAnnotations } from "./tool-annotations.js";\nimport { addShowWorkflow } from "./workflow-canvas.js";\nimport { toolDescription, toolMeta } from "./tool-hints.js";\nimport { addDocsTools, callDocsTool, isDocsTool } from "./docs-tools.js";\nimport { flatInputSchema, nestBodyArgs } from "./flat-args.js";\nimport { foldMergedTools, isMergedTool, pickMergedAction, unknownToolMessage } from "./merged-tools.js";\nimport { notifyUpdates } from "./update-notifier.js";\n`
 );
 
 src = src.replaceAll(
@@ -484,6 +484,7 @@ src = src.replace(
 );
 
 src = src.replace('    inputSchema: def.inputSchema,\n    annotations: toolAnnotations(def)', '    inputSchema: flatInputSchema(def),\n    annotations: toolAnnotations(def)');
+src = src.replace('    description: def.description,\n    inputSchema: flatInputSchema(def),', '    description: toolDescription(def.name, def.description),\n    inputSchema: flatInputSchema(def),');
 src = src.replace(
   /\n  return await executeApiTool\(toolName, toolDefinition, toolArgs \?\? \{\}, securitySchemes\);/,
   '\n  return await executeApiTool(toolName, toolDefinition, nestBodyArgs(toolDefinition, toolArgs ?? {}), securitySchemes);'
@@ -524,6 +525,7 @@ const REQUIRED = [
   'addShowWorkflow(toolDefinitionMap);',
   'registerProcedures(server);',
   'inputSchema: flatInputSchema(def),',
+  'description: toolDescription(def.name, def.description),',
   'nestBodyArgs(toolDefinition, toolArgs ?? {})',
   'addGuideTool(toolDefinitionMap);',
   'foldMergedTools(toolDefinitionMap);',

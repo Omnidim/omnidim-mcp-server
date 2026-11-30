@@ -6,7 +6,8 @@ import { describe, expect, it } from "vitest";
 
 import { getResourceText, listResources } from "../src/procedures.js";
 import { MERGE_MEMBERS } from "../src/tool-merges.js";
-import { WORKFLOW_CANVAS_URI, addShowWorkflow, editArgs, errorText, readWorkflow, toolMeta } from "../src/workflow-canvas.js";
+import { toolMeta } from "../src/tool-hints.js";
+import { WORKFLOW_CANVAS_URI, addShowWorkflow, editArgs, errorText, readWorkflow } from "../src/workflow-canvas.js";
 
 const result = (text: string) => ({ content: [{ type: "text", text }] });
 const draft = { version_id: 1, revision: "abc", nodes: [{ id: "trigger", type: "trigger" }], edges: [] };
