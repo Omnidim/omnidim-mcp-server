@@ -13,14 +13,15 @@ const SHOW_WORKFLOW_DESCRIPTION = `Show a workflow to the user as an interactive
 
 export function addShowWorkflow(map: Map<string, ToolDef>): void {
     const get = map.get("getWorkflow");
-    if (!get) return;
+    const workflowId = get?.inputSchema.properties?.workflow_id;
+    if (!get || !workflowId) return;
     map.set("showWorkflow", {
         ...get,
         name: "showWorkflow",
         description: SHOW_WORKFLOW_DESCRIPTION,
         inputSchema: {
             type: "object",
-            properties: { workflow_id: get.inputSchema.properties?.workflow_id ?? {} },
+            properties: { workflow_id: workflowId },
             required: ["workflow_id"],
         },
         executionParameters: get.executionParameters.filter((p) => p.name === "workflow_id"),

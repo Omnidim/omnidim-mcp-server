@@ -5,7 +5,7 @@ export default defineConfig({
         include: ["tests/**/*.test.ts"],
         coverage: {
             provider: "v8",
-            include: ["src/helpers.ts"],
+            include: ["src/response-trim.ts", "src/tool-errors.ts"],
             reporter: ["text", "html"],
             thresholds: {
                 lines: 90,

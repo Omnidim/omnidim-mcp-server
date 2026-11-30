@@ -50,6 +50,12 @@ function readPipedLine(stdin: NodeJS.ReadStream): Promise<string> {
     });
 }
 
+function erase(buf: string): string {
+    if (!buf) return buf;
+    process.stdout.write("\b \b");
+    return buf.slice(0, -1);
+}
+
 function readMaskedKeys(stdin: NodeJS.ReadStream): Promise<string> {
     return new Promise((resolve) => {
         let buf = "";
@@ -72,11 +78,11 @@ function readMaskedKeys(stdin: NodeJS.ReadStream): Promise<string> {
                     process.stdout.write("\n");
                     process.exit(130);
                 }
-                if ((code === 127 || code === 8) && buf.length > 0) {
-                    buf = buf.slice(0, -1);
-                    process.stdout.write("\b \b");
+                if (code === 127 || code === 8) {
+                    buf = erase(buf);
+                    continue;
                 }
-                if (code < 32 || code === 127) continue;
+                if (code < 32) continue;
                 buf += ch;
                 process.stdout.write("*");
             }
