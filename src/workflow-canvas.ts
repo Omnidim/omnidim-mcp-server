@@ -261,7 +261,7 @@ async function validate() {
   try {
     const r = readWorkflow(await callTool("validateWorkflow", { workflow_id: state.id }));
     if (!r.error) { state.issues = r.issues; render(); }
-  } catch {}
+  } catch (e) { notice("Could not check this workflow for problems: " + e.message); }
 }
 
 function iconFor(type) {
@@ -536,7 +536,7 @@ $("full").addEventListener("click", async () => {
   catch (e) { notice("Full screen is not available here."); }
 });
 $("open").addEventListener("click", () => {
-  if (state.id != null) request("ui/open-link", { url: "https://omnidim.io/workflow/" + state.id }).catch(() => {});
+  if (state.id != null) request("ui/open-link", { url: "https://omnidim.io/workflow/" + state.id }).catch(() => notice("Could not open the workflow in the dashboard."));
 });
 $("ask").addEventListener("click", () => {
   const n = state.wf && state.wf.draft.nodes.find((x) => x.id === state.selected);
