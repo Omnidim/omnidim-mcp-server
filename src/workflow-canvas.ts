@@ -3,10 +3,6 @@ import type { ToolDef } from "./tool-def.js";
 
 export const LEGACY_CANVAS_URI = "ui://omnidim/workflow-canvas";
 
-export function toolMeta(name: string): { ui: { resourceUri: string } } | undefined {
-    return name === "showWorkflow" ? { ui: { resourceUri: WORKFLOW_CANVAS_URI } } : undefined;
-}
-
 const SHOW_WORKFLOW_DESCRIPTION = `Show a workflow to the user as an interactive canvas in the chat, where they can move, rename, edit and delete nodes. Call it when the user asks to see a workflow, and once after you finish building or changing one. Do not call it before every edit: use \`getWorkflow\` to read the draft.
 
 (Tags: Workflows)`;

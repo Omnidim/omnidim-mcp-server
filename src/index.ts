@@ -10,7 +10,8 @@ import { requestIdNote } from "./tool-errors.js";
 import { beginSession, emitSessionCrash, emitSessionEnd, endSession, recordToolError, recordToolResult } from "./telemetry.js";
 import { READ_GUIDE_INSTRUCTION, addGuideTool, callGuideTool, isGuideTool, registerProcedures } from "./procedures.js";
 import { keepReadOnlyTools, readOnlyMode, toolAnnotations } from "./tool-annotations.js";
-import { addShowWorkflow, toolMeta } from "./workflow-canvas.js";
+import { addShowWorkflow } from "./workflow-canvas.js";
+import { toolDescription, toolMeta } from "./tool-hints.js";
 import { addDocsTools, callDocsTool, isDocsTool } from "./docs-tools.js";
 import { flatInputSchema, nestBodyArgs } from "./flat-args.js";
 import { foldMergedTools, isMergedTool, pickMergedAction, unknownToolMessage } from "./merged-tools.js";
@@ -2215,7 +2216,7 @@ const securitySchemes =   {
 server.setRequestHandler("tools/list", async () => {
   const toolsForClient: Tool[] = Array.from(toolDefinitionMap.values()).map(def => ({
     name: def.name,
-    description: def.description,
+    description: toolDescription(def.name, def.description),
     inputSchema: flatInputSchema(def),
     annotations: toolAnnotations(def),
     _meta: toolMeta(def.name)
