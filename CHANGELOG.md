@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.28.1](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.28.0...v0.28.1) (2026-11-30)
+
+
+### Fixed
+
+* refresh tool descriptions from the updated API spec ([#165](https://github.com/Omnidim/omnidim-mcp-server/issues/165)) ([d7ec577](https://github.com/Omnidim/omnidim-mcp-server/commit/d7ec5773b153ce51fd1b6f093d071ab41dbbd799))
+
 ## [0.28.0](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.27.2...v0.28.0) (2026-11-30)
 
 
