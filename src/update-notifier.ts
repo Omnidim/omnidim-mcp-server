@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { isNetworkError, unlessFsError } from "./expected-errors.js";
-import { classifyToolError } from "./helpers.js";
+import { classifyToolError } from "./tool-errors.js";
 import { appendLog } from "./logger.js";
 
 const PACKAGE = "@omnidim-ai/mcp-server";

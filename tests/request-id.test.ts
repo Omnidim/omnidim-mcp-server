@@ -12,6 +12,6 @@ describe("API error text", () => {
     });
 
     it("imports the helper that reads it", () => {
-        expect(src).toMatch(/import \{[^}]*\brequestIdNote\b[^}]*\} from "\.\/helpers\.js";/);
+        expect(src).toMatch(/import \{[^}]*\brequestIdNote\b[^}]*\} from "\.\/tool-errors\.js";/);
     });
 });

@@ -1,4 +1,4 @@
-import { USER_AGENT } from "./helpers.js";
+import { USER_AGENT } from "./package-info.js";
 
 const DOCS_ORIGIN = "https://docs.omnidim.io";
 const MAX_DOC_CHARS = 25_000;

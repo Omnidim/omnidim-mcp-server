@@ -4,7 +4,7 @@ import axios from "axios";
 
 import { buildTargets, describeInstallError } from "./clients.js";
 import { CREDENTIALS_PATH, readApiKey, writeApiKey } from "./credentials.js";
-import { printAnimatedSetupBanner } from "./helpers.js";
+import { printAnimatedSetupBanner } from "./banner.js";
 import { appendLog } from "./logger.js";
 import {
     emitInstall,

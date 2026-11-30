@@ -29,8 +29,8 @@ vi.mock("@modelcontextprotocol/server/stdio", () => ({
         });
     },
 }));
-vi.mock("../src/helpers.js", async (original) => ({
-    ...(await original<typeof import("../src/helpers.js")>()),
+vi.mock("../src/banner.js", async (original) => ({
+    ...(await original<typeof import("../src/banner.js")>()),
     isInteractive: () => false,
 }));
 vi.mock("../src/telemetry.js", () => ({
