@@ -36,7 +36,13 @@ export async function runTelemetryCommand(action: string | undefined): Promise<n
             return 0;
         }
         case "enable": {
-            rmSync(DISABLED_MARKER_PATH, { force: true });
+            try {
+                rmSync(DISABLED_MARKER_PATH, { force: true });
+            } catch (e) {
+                const msg = e instanceof Error ? e.message : String(e);
+                process.stdout.write(red(`  could not remove marker: ${msg}\n`));
+                return 1;
+            }
             process.stdout.write(`  ${teal("●")} Telemetry enabled.\n`);
             process.stdout.write(
                 `    ${dim("Note: DO_NOT_TRACK or OMNIDIM_TELEMETRY env vars still take precedence.")}\n`,

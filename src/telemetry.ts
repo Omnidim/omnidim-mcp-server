@@ -72,7 +72,10 @@ export async function flushTelemetry(): Promise<void> {
 function send(event: string, extra: Record<string, unknown> = {}): Promise<void> {
     const p = doSend(event, extra);
     pending.add(p);
-    void p.finally(() => pending.delete(p));
+    const forget = () => {
+        pending.delete(p);
+    };
+    p.then(forget, forget);
     return p;
 }
 

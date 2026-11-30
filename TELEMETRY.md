@@ -115,7 +115,7 @@ When disabled, no events are sent, period. There is no "we still ping once to ma
 
 ## Where the data goes
 
-Events are received by `mcp.omnidim.io` and written to our private observability stack (Loki + Grafana). Retention is bounded to seven days. The data is used to:
+Events are received by `mcp.omnidim.io` and written to our private log store. Retention is bounded to seven days. The data is used to:
 
 - Understand active-install vs npm-download ratio
 - Drive support decisions (which Node versions to maintain, which OSes to test)

@@ -260,8 +260,9 @@ function show(wf, issues) {
 async function validate() {
   try {
     const r = readWorkflow(await callTool("validateWorkflow", { workflow_id: state.id }));
-    if (!r.error) { state.issues = r.issues; render(); }
-  } catch (e) { notice("Could not check this workflow for problems: " + e.message); }
+    if (r.error) notice("Could not check this workflow for problems: " + r.error);
+    else { state.issues = r.issues; render(); }
+  } catch (e) { notice("Could not check this workflow for problems: " + (e instanceof Error ? e.message : String(e))); }
 }
 
 function iconFor(type) {

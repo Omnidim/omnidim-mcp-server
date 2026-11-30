@@ -16,6 +16,16 @@ export default async function general({ browser, base, check }) {
         await page.close();
     }
 
+    {
+        await fetch(`${base}/fail-validate`);
+        const { page, app } = await openCanvas(browser, base);
+        await app.locator("g.node").first().waitFor({ timeout: 10000 });
+        const shown = await app.locator("#notice").waitFor({ state: "visible", timeout: 5000 }).then(() => true, () => false);
+        const text = (await app.locator("#notice").textContent()) || "";
+        check("validate fails: the bar says the workflow could not be checked", shown && text.includes("Could not check this workflow"), text);
+        await page.close();
+    }
+
     const { page, app, pick, errors } = await openCanvas(browser, base);
     await app.locator("g.node").first().waitFor({ timeout: 10000 });
     await app.locator("g.node.invalid").first().waitFor({ timeout: 5000 }).catch((e) => { if (e.name !== "TimeoutError") throw e; });
