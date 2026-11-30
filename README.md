@@ -114,6 +114,7 @@ Each tool maps to one endpoint of the [OmniDimension API](https://docs.omnidim.i
 | Voices and providers | Pick voices, models and providers, and manage cloned voices | 8 |
 | Integrations | Connect agents to your APIs and apps | 4 |
 | WhatsApp | Numbers, templates, conversations and campaigns | 25 |
+| Test chats | Chat with an agent by text to test it: tools answer with results you script, and you get the transcript and extracted variables back | 4 |
 | Docs | Search and read [docs.omnidim.io](https://docs.omnidim.io), with no access to your account | 2 |
 | Account | Balance and its history, payments, plan, referrals, support cases, and a web call session | 8 |
 
@@ -132,6 +133,7 @@ Each tool maps to one endpoint of the [OmniDimension API](https://docs.omnidim.i
 | Integrations | `listIntegrations`, `createCustomApiIntegration`, `listAgentIntegrations`, `agentIntegrationActions` |
 | WhatsApp | `listWhatsappNumbers`, `importWhatsappNumbers`, `previewWhatsappNumbers`, `getWhatsappNumber`, `listWhatsappTemplates`, `createWhatsappTemplate`, `deleteWhatsappTemplate`, `syncWhatsappTemplates`, `getWhatsappCalling`, `setWhatsappCalling`, `listWhatsappConversations`, `getWhatsappConversation`, `whatsappConversationActions`, `listWhatsappMessages`, `sendWhatsappMessage`, `getWhatsappMessage`, `listWhatsappOptOuts`, `addWhatsappOptOut`, `liftWhatsappOptOut`, `listWhatsappCampaigns`, `createWhatsappCampaign`, `getWhatsappCampaign`, `listWhatsappCampaignContacts`, `addWhatsappCampaignContacts`, `whatsappCampaignActions` |
 | Docs | `searchDocs`, `readDoc` |
+| Test chats | `createChatSession`, `sendChatMessage`, `endChatSession`, `getChatSession` |
 | Account | `getAccountBalance`, `getBalanceHistory`, `listPayments`, `getPlanAndAddons`, `getReferrals`, `listSupportCases`, `getSupportCase`, `createSession` |
 
 </details>

@@ -116,6 +116,12 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "destructiveHint": true,
     "openWorldHint": true
   },
+  "createChatSession": {
+    "title": "Start a test chat with an agent",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
   "createCustomApiIntegration": {
     "title": "Create custom API integration",
     "readOnlyHint": false,
@@ -229,6 +235,12 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "destructiveHint": true,
     "openWorldHint": false
   },
+  "endChatSession": {
+    "title": "End a test chat",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
   "fetchBulkCalls": {
     "title": "List bulk campaigns",
     "readOnlyHint": true,
@@ -266,6 +278,11 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
   },
   "getCallLog": {
     "title": "Get call log",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  },
+  "getChatSession": {
+    "title": "Get a test chat's record",
     "readOnlyHint": true,
     "openWorldHint": false
   },
@@ -599,6 +616,12 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
   "searchPhoneNumbers": {
     "title": "Search available phone numbers",
     "readOnlyHint": true,
+    "openWorldHint": false
+  },
+  "sendChatMessage": {
+    "title": "Send a message in a test chat",
+    "readOnlyHint": false,
+    "destructiveHint": false,
     "openWorldHint": false
   },
   "sendWhatsappMessage": {
