@@ -418,6 +418,23 @@ from the conversation.
     tags: ["Integrations"],
     deprecated: false
   }],
+  ["updateCustomApiIntegration", {
+    name: "updateCustomApiIntegration",
+    description: `Change a custom API integration. Only the fields you send change; agents it
+is attached to use the new settings on their next call. Header values come
+back hidden as \`********\` from listings: send the real value or leave
+\`headers\` out. Only the person who created the integration can edit it.
+
+(Tags: Integrations)`,
+    inputSchema: {"type":"object","properties":{"integration_id":{"type":"number","description":"The ID of the custom API integration."},"requestBody":{"type":"object","properties":{"name":{"type":"string","description":"A name for the integration."},"description":{"type":"string","description":"What the endpoint does. The agent reads this to decide when to call it."},"url":{"type":"string","format":"uri"},"method":{"type":"string","enum":["GET","POST","PUT","PATCH","DELETE"]},"headers":{"type":"array","description":"Fixed headers sent on every request. Replaces the whole list.","items":{"type":"object","required":["key","value"],"properties":{"key":{"type":"string"},"value":{"type":"string"}}}},"query_params":{"type":"array","description":"Query string parameters. Replaces the whole list.","items":{"type":"object","description":"One query or body parameter of a custom API. With `isLLMGenerated`\ntrue the agent fills the value from the conversation, guided by\n`description`. With it false, the text in `description` is sent as a\nfixed value.\n","required":["key"],"properties":{"key":{"type":"string","description":"The parameter name your endpoint expects."},"description":{"type":"string","description":"What the agent should put here, or the fixed value when `isLLMGenerated` is false."},"type":{"type":"string","enum":["string","number","boolean","object","array"],"default":"string"},"required":{"type":"boolean","description":"Whether the agent must supply this parameter."},"isLLMGenerated":{"type":"boolean","default":true,"description":"Let the agent fill this value from the conversation."},"children":{"type":"array","description":"Nested fields of an `object` or `array` body parameter. Query parameters have no children.","items":{"type":"object"}}}}},"body_params":{"type":"array","description":"Request body fields, sent as JSON. Replaces the whole list.","items":{"type":"object","description":"One query or body parameter of a custom API. With `isLLMGenerated`\ntrue the agent fills the value from the conversation, guided by\n`description`. With it false, the text in `description` is sent as a\nfixed value.\n","required":["key"],"properties":{"key":{"type":"string","description":"The parameter name your endpoint expects."},"description":{"type":"string","description":"What the agent should put here, or the fixed value when `isLLMGenerated` is false."},"type":{"type":"string","enum":["string","number","boolean","object","array"],"default":"string"},"required":{"type":"boolean","description":"Whether the agent must supply this parameter."},"isLLMGenerated":{"type":"boolean","default":true,"description":"Let the agent fill this value from the conversation."},"children":{"type":"array","description":"Nested fields of an `object` or `array` body parameter. Query parameters have no children.","items":{"type":"object"}}}}},"request_timeout":{"type":"number","minimum":1,"description":"Seconds to wait for your endpoint before the agent moves on."}},"description":"The JSON request body."}},"required":["integration_id","requestBody"]},
+    method: "patch",
+    pathTemplate: "/integrations/custom-api/{integration_id}",
+    executionParameters: [{"name":"integration_id","in":"path"}],
+    requestBodyContentType: "application/json",
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Integrations"],
+    deprecated: false
+  }],
   ["listAgentIntegrations", {
     name: "listAgentIntegrations",
     description: `List the integrations attached to the agent. Stored credentials read \`********\`.
@@ -528,6 +545,65 @@ another version.
     pathTemplate: "/agents/{agent_id}/versions/{version_number}/diff",
     executionParameters: [{"name":"agent_id","in":"path"},{"name":"version_number","in":"path"},{"name":"against","in":"query"}],
     requestBodyContentType: undefined,
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Agents"],
+    deprecated: false
+  }],
+  ["publishAgent", {
+    name: "publishAgent",
+    description: `Publish the agent's current setup. It is saved as a version and callers
+hear exactly that version until the next publish; later edits wait for it.
+Needs agent versioning on your plan.
+
+(Tags: Agents)`,
+    inputSchema: {"type":"object","properties":{"agent_id":{"type":"number","description":"The ID of the agent."},"requestBody":{"type":"object","properties":{},"description":"The JSON request body."}},"required":["agent_id"]},
+    method: "post",
+    pathTemplate: "/agents/{agent_id}/publish",
+    executionParameters: [{"name":"agent_id","in":"path"}],
+    requestBodyContentType: "application/json",
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Agents"],
+    deprecated: false
+  }],
+  ["unpublishAgent", {
+    name: "unpublishAgent",
+    description: `Stop serving a published version. Every edit is live again at once.
+(Tags: Agents)`,
+    inputSchema: {"type":"object","properties":{"agent_id":{"type":"number","description":"The ID of the agent."},"requestBody":{"type":"object","properties":{},"description":"The JSON request body."}},"required":["agent_id"]},
+    method: "post",
+    pathTemplate: "/agents/{agent_id}/unpublish",
+    executionParameters: [{"name":"agent_id","in":"path"}],
+    requestBodyContentType: "application/json",
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Agents"],
+    deprecated: false
+  }],
+  ["publishAgentVersion", {
+    name: "publishAgentVersion",
+    description: `Put one saved version live. Callers hear it until the next publish. Your
+working draft is not touched.
+
+(Tags: Agents)`,
+    inputSchema: {"type":"object","properties":{"agent_id":{"type":"number","description":"The ID of the agent."},"version_number":{"type":"number","description":"The version number, as returned in `version_number` from the list or save endpoints."},"requestBody":{"type":"object","properties":{},"description":"The JSON request body."}},"required":["agent_id","version_number"]},
+    method: "post",
+    pathTemplate: "/agents/{agent_id}/versions/{version_number}/publish",
+    executionParameters: [{"name":"agent_id","in":"path"},{"name":"version_number","in":"path"}],
+    requestBodyContentType: "application/json",
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Agents"],
+    deprecated: false
+  }],
+  ["createAgentDemoLink", {
+    name: "createAgentDemoLink",
+    description: `Make a public page where anyone with the link can talk to the agent, the
+dashboard's Share Demo. Share \`page_url\`. Only for your organization's own agents.
+
+(Tags: Agents)`,
+    inputSchema: {"type":"object","properties":{"agent_id":{"type":"number","description":"The ID of the agent."},"requestBody":{"type":"object","required":["name"],"properties":{"name":{"type":"string","description":"The page title visitors see."},"description":{"type":"string","description":"A line under the title."}},"description":"The JSON request body."}},"required":["agent_id","requestBody"]},
+    method: "post",
+    pathTemplate: "/agents/{agent_id}/demo_links",
+    executionParameters: [{"name":"agent_id","in":"path"}],
+    requestBodyContentType: "application/json",
     securityRequirements: [{"BearerAuth":[]}],
     tags: ["Agents"],
     deprecated: false
@@ -913,6 +989,38 @@ are in the pool, use the numbers endpoints.
     inputSchema: {"type":"object","properties":{"bulk_call_id":{"type":"number","description":"Id of the bulk call campaign."},"requestBody":{"type":"object","properties":{},"description":"The JSON request body."}},"required":["bulk_call_id"]},
     method: "post",
     pathTemplate: "/calls/bulk_call/{bulk_call_id}/cancel_retries",
+    executionParameters: [{"name":"bulk_call_id","in":"path"}],
+    requestBodyContentType: "application/json",
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Bulk calls"],
+    deprecated: false
+  }],
+  ["updateBulkCallAutoRetry", {
+    name: "updateBulkCallAutoRetry",
+    description: `Change auto retry after the campaign was created, with the same rules as
+\`createBulkCall\`'s \`retry_config\`. Send either \`retry_steps\`, or
+\`retry_limit\` with \`auto_retry_schedule\`, \`retry_schedule_days\` and
+\`retry_schedule_hours\`. The change is logged in the campaign's history.
+
+(Tags: Bulk calls)`,
+    inputSchema: {"type":"object","properties":{"bulk_call_id":{"type":"number","description":"Id of the bulk call campaign."},"requestBody":{"type":"object","required":["auto_retry"],"properties":{"auto_retry":{"type":"boolean","description":"Turn auto retry on or off."},"retry_limit":{"type":"number","minimum":0,"maximum":10,"description":"How many times to retry a contact. Needed without `retry_steps`."},"auto_retry_schedule":{"type":"string","enum":["immediately","next_day","scheduled_time"],"description":"When a retry dials. Needed without `retry_steps`."},"retry_schedule_days":{"type":"number","minimum":0,"description":"With `scheduled_time`, days to wait. Needed without `retry_steps`."},"retry_schedule_hours":{"type":"number","minimum":0,"description":"With `scheduled_time`, hours to wait. Needed without `retry_steps`."},"retry_steps":{"type":"array","description":"One entry per retry, each with its own wait. Replaces `retry_limit` and the schedule.","items":{"type":"object","properties":{"delay":{"type":"number"},"unit":{"type":"string","enum":["minutes","hours","days"]}}}},"retry_on":{"type":"array","description":"Which call outcomes auto retry calls again.","items":{"type":"string","enum":["no-answer","busy","failed","cancelled","voicemail_detected"]}},"retry_unanswered":{"type":"string","enum":["off","no_reply","no_reply_or_short","model"],"description":"Which connected calls with no conversation are also retried. `off` retries none."},"retry_unanswered_max_seconds":{"type":"number","description":"Under `no_reply_or_short`, a call this long or shorter (in seconds) counts as unanswered."}},"description":"The JSON request body."}},"required":["bulk_call_id","requestBody"]},
+    method: "put",
+    pathTemplate: "/calls/bulk_call/{bulk_call_id}/auto_retry",
+    executionParameters: [{"name":"bulk_call_id","in":"path"}],
+    requestBodyContentType: "application/json",
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Bulk calls"],
+    deprecated: false
+  }],
+  ["updateBulkCallReportVariables", {
+    name: "updateBulkCallReportVariables",
+    description: `Choose which extracted variables the campaign report counts, as free text
+or as a fixed set of values. Replaces the whole list; send \`[]\` to clear it.
+
+(Tags: Bulk calls)`,
+    inputSchema: {"type":"object","properties":{"bulk_call_id":{"type":"number","description":"Id of the bulk call campaign."},"requestBody":{"type":"object","required":["variable_config"],"properties":{"variable_config":{"type":"array","items":{"type":"object","required":["variable_name"],"properties":{"variable_name":{"type":"string","description":"The extracted variable's name, as set on the agent."},"variable_type":{"type":"string","enum":["text","enum"],"default":"text"},"enum_values":{"type":"array","items":{"type":"string"},"description":"With `enum`, the values to count."}}}}},"description":"The JSON request body."}},"required":["bulk_call_id","requestBody"]},
+    method: "put",
+    pathTemplate: "/calls/bulk_call/{bulk_call_id}/report_variables",
     executionParameters: [{"name":"bulk_call_id","in":"path"}],
     requestBodyContentType: "application/json",
     securityRequirements: [{"BearerAuth":[]}],
@@ -1632,6 +1740,38 @@ response carries the \`revision\` you need to edit.
     tags: ["Workflows"],
     deprecated: false
   }],
+  ["listMemoryCallers", {
+    name: "listMemoryCallers",
+    description: `The people your agents remember, 50 at a time, with which memory pools
+remember each one. Read one with \`getMemoryCaller\`. Needs caller memory on
+your plan and the Caller memory role.
+
+(Tags: Caller memory)`,
+    inputSchema: {"type":"object","properties":{"q":{"type":"string","description":"Part of a phone number or email address."},"conflicts":{"type":"string","enum":["true"],"description":"`true` lists only callers whose number and email point at different people."},"offset":{"type":"number","minimum":0,"maximum":10000,"default":0,"description":"How many callers to skip."}}},
+    method: "get",
+    pathTemplate: "/caller_memory/callers",
+    executionParameters: [{"name":"q","in":"query"},{"name":"conflicts","in":"query"},{"name":"offset","in":"query"}],
+    requestBodyContentType: undefined,
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Caller memory"],
+    deprecated: false
+  }],
+  ["getMemoryCaller", {
+    name: "getMemoryCaller",
+    description: `One caller and what each memory pool knows about them: the profile, the
+recent conversations, and \`block_preview\`, the exact text agents on that
+pool are given when this person next calls.
+
+(Tags: Caller memory)`,
+    inputSchema: {"type":"object","properties":{"caller_id":{"type":"number","description":"The caller's `id` from `listMemoryCallers`."}},"required":["caller_id"]},
+    method: "get",
+    pathTemplate: "/caller_memory/callers/{caller_id}",
+    executionParameters: [{"name":"caller_id","in":"path"}],
+    requestBodyContentType: undefined,
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Caller memory"],
+    deprecated: false
+  }],
   ["getWorkflow", {
     name: "getWorkflow",
     description: `Get one workflow with its draft, status and \`revision\`.
@@ -1789,6 +1929,22 @@ have started it. Read one run's steps with \`getWorkflowExecution\`.
     pathTemplate: "/workflows/{workflow_id}/executions",
     executionParameters: [{"name":"workflow_id","in":"path"},{"name":"state","in":"query"},{"name":"call_sid","in":"query"},{"name":"limit","in":"query"}],
     requestBodyContentType: undefined,
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Workflows"],
+    deprecated: false
+  }],
+  ["cancelWorkflowExecutions", {
+    name: "cancelWorkflowExecutions",
+    description: `Stop runs of this workflow that are \`running\` or \`waiting\`, one or many.
+Finished runs are skipped. Steps that already ran are not undone: a sent
+message stays sent.
+
+(Tags: Workflows)`,
+    inputSchema: {"type":"object","properties":{"workflow_id":{"type":"number","description":"Id of the workflow."},"requestBody":{"type":"object","required":["execution_ids"],"properties":{"execution_ids":{"type":"array","minItems":1,"maxItems":100,"items":{"type":"number"},"description":"Run ids from `listWorkflowExecutions`."}},"description":"The JSON request body."}},"required":["workflow_id","requestBody"]},
+    method: "post",
+    pathTemplate: "/workflows/{workflow_id}/executions/cancel",
+    executionParameters: [{"name":"workflow_id","in":"path"}],
+    requestBodyContentType: "application/json",
     securityRequirements: [{"BearerAuth":[]}],
     tags: ["Workflows"],
     deprecated: false

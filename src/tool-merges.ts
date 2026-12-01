@@ -3,15 +3,15 @@ export interface MergeMember { tool: string; actions: string[]; passes: boolean 
 
 export const MERGE_GROUPS: Record<string, MergeGroup> = {
   "agentIntegrationActions": {
-    "description": "Attach an integration to an agent, or detach it.",
+    "description": "Attach an integration to an agent, detach it, or edit a custom API integration.",
     "field": "action"
   },
   "agentVersionActions": {
-    "description": "Rename, delete or restore one saved version of an agent.",
+    "description": "Publish the agent or one saved version, unpublish it, or rename, delete or restore a saved version.",
     "field": "action"
   },
   "bulkCallActions": {
-    "description": "Start, cancel, pause, resume or reschedule a bulk-call campaign, or cancel its scheduled retries.",
+    "description": "Start, cancel, pause, resume or reschedule a bulk-call campaign, cancel its scheduled retries, or change its auto retry or report variables.",
     "field": "action"
   },
   "agentKnowledgeBaseActions": {
@@ -41,6 +41,13 @@ export const MERGE_GROUPS: Record<string, MergeGroup> = {
 };
 
 export const MERGE_MEMBERS: Record<string, MergeMember> = {
+  "updateCustomApiIntegration": {
+    "tool": "agentIntegrationActions",
+    "actions": [
+      "update_custom_api"
+    ],
+    "passes": false
+  },
   "attachAgentIntegration": {
     "tool": "agentIntegrationActions",
     "actions": [
@@ -66,6 +73,27 @@ export const MERGE_MEMBERS: Record<string, MergeMember> = {
     "tool": "agentVersionActions",
     "actions": [
       "delete"
+    ],
+    "passes": false
+  },
+  "publishAgent": {
+    "tool": "agentVersionActions",
+    "actions": [
+      "publish_current"
+    ],
+    "passes": false
+  },
+  "unpublishAgent": {
+    "tool": "agentVersionActions",
+    "actions": [
+      "unpublish"
+    ],
+    "passes": false
+  },
+  "publishAgentVersion": {
+    "tool": "agentVersionActions",
+    "actions": [
+      "publish"
     ],
     "passes": false
   },
@@ -103,6 +131,20 @@ export const MERGE_MEMBERS: Record<string, MergeMember> = {
     "tool": "bulkCallActions",
     "actions": [
       "cancel_retries"
+    ],
+    "passes": false
+  },
+  "updateBulkCallAutoRetry": {
+    "tool": "bulkCallActions",
+    "actions": [
+      "update_auto_retry"
+    ],
+    "passes": false
+  },
+  "updateBulkCallReportVariables": {
+    "tool": "bulkCallActions",
+    "actions": [
+      "set_report_variables"
     ],
     "passes": false
   },
