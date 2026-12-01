@@ -80,6 +80,12 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "destructiveHint": true,
     "openWorldHint": false
   },
+  "blockWhatsappContacts": {
+    "title": "Block WhatsApp contacts",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": true
+  },
   "bulkCallActions": {
     "title": "Control bulk campaign",
     "readOnlyHint": false,
@@ -88,6 +94,12 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
   },
   "cancelBulkCall": {
     "title": "Cancel bulk campaign",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+  },
+  "cancelBulkCallRetries": {
+    "title": "Cancel scheduled retries",
     "readOnlyHint": false,
     "destructiveHint": true,
     "openWorldHint": false
@@ -336,6 +348,16 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "readOnlyHint": true,
     "openWorldHint": false
   },
+  "getWhatsappNumberInsights": {
+    "title": "Get WhatsApp number insights",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  },
+  "getWhatsappNumberSettings": {
+    "title": "Get WhatsApp number settings",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  },
   "getWorkflow": {
     "title": "Get workflow",
     "readOnlyHint": true,
@@ -493,6 +515,11 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "readOnlyHint": true,
     "openWorldHint": false
   },
+  "listWhatsappBlockedContacts": {
+    "title": "List blocked WhatsApp contacts",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  },
   "listWhatsappCampaignContacts": {
     "title": "List WhatsApp campaign contacts",
     "readOnlyHint": true,
@@ -582,6 +609,12 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "readOnlyHint": false,
     "destructiveHint": true,
     "openWorldHint": false
+  },
+  "registerWhatsappNumber": {
+    "title": "Register WhatsApp number with Meta",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": true
   },
   "releasePhoneNumber": {
     "title": "Release phone number",
@@ -690,6 +723,12 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "destructiveHint": true,
     "openWorldHint": true
   },
+  "unblockWhatsappContacts": {
+    "title": "Unblock WhatsApp contacts",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": true
+  },
   "updateAgent": {
     "title": "Update agent",
     "readOnlyHint": false,
@@ -707,6 +746,12 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "readOnlyHint": false,
     "destructiveHint": true,
     "openWorldHint": false
+  },
+  "updateWhatsappNumberSettings": {
+    "title": "Update WhatsApp number settings",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": true
   },
   "uploadKnowledgeBaseFile": {
     "title": "Upload knowledge base file",
@@ -730,5 +775,11 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "readOnlyHint": false,
     "destructiveHint": true,
     "openWorldHint": false
+  },
+  "whatsappNumberActions": {
+    "title": "Change WhatsApp number settings",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": true
   }
 };
