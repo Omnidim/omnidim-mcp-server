@@ -339,6 +339,9 @@ src = src.replace(
 src = src.replace(
   /(async function main\(\) \{\s*\n)\/\/ Set up stdio transport\s*\n(\s*try \{)/,
   `$1  if (process.argv[2] === "setup") {
+    // setup reports its own interruption; the server's session_end shutdown would exit 0 first.
+    process.off('SIGINT', cleanup);
+    process.off('SIGTERM', cleanup);
     const { runSetup } = await import("./setup.js");
     const code = await runSetup();
     // setup fires its events without awaiting; exiting now would drop them (install never arrived).

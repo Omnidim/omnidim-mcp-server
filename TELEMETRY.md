@@ -79,9 +79,9 @@ plus `phase` (`startup` or `runtime`) and the sanitized `error_class` /
 Emitted by `npx ... setup` so a setup that fails partway is still visible:
 
 - `setup_started` once at the start.
-- `setup_key_result` with `outcome` (`reused`, `entered`, `rejected_401`, `network_error`, `aborted`).
+- `setup_key_result` with `outcome`: `reused`, `entered`, `rejected_401`, `network_error`, `server_error`, `aborted` (three empty or failed tries), `interrupted` (Ctrl+C, SIGINT or SIGTERM at the key prompt) or `no_tty` (stdin is not a terminal and nothing was piped in within 5 seconds).
 - `setup_client_result` once per detected client, with `client` (e.g. `claude_desktop`), `outcome` (`installed` or `failed`), and on failure an `error_code` / `error_class`.
-- `setup_finished` with `clients_installed` and `clients_failed` counts.
+- `setup_finished` with `clients_installed` and `clients_failed` counts. When setup is stopped at the "Install for all?" question it is sent with `outcome: interrupted` and `phase: client_confirm`.
 
 ## What is NOT sent
 

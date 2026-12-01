@@ -137,7 +137,9 @@ export type SetupKeyOutcome =
     | "rejected_401"
     | "network_error"
     | "server_error"
-    | "aborted";
+    | "aborted"
+    | "interrupted"
+    | "no_tty";
 
 export async function emitSetupStarted(): Promise<void> {
     await send("setup_started");
@@ -158,10 +160,12 @@ export async function emitSetupClientResult(
 export async function emitSetupFinished(
     clientsInstalled: number,
     clientsFailed: number,
+    interrupted?: { outcome: "interrupted"; phase: "client_confirm" },
 ): Promise<void> {
     await send("setup_finished", {
         clients_installed: clientsInstalled,
         clients_failed: clientsFailed,
+        ...interrupted,
     });
 }
 

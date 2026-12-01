@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
     answers: [] as string[],
@@ -9,17 +9,22 @@ const h = vi.hoisted(() => ({
     written: [] as string[],
     out: "",
     telemetryOff: true,
+    silentStdin: false,
 }));
 
 vi.mock("node:readline/promises", () => ({
     createInterface: () => ({
-        question: async (q: string) => {
+        question: (q: string) => {
             h.out += q;
-            return h.answers.shift() ?? "";
+            const answer = h.answers.shift();
+            if (answer === undefined && h.silentStdin) return new Promise<string>(() => {});
+            return Promise.resolve(answer ?? "");
         },
         once: (event: string, cb: (line: string) => void) => {
-            if (event === "line") queueMicrotask(() => cb(h.answers.shift() ?? ""));
+            if (event === "line" && !(h.silentStdin && h.answers.length === 0))
+                queueMicrotask(() => cb(h.answers.shift() ?? ""));
         },
+        on: () => {},
         close: () => {},
     }),
 }));
@@ -58,6 +63,7 @@ vi.mock("../src/telemetry.js", () => ({
     emitSetupFinished: vi.fn(),
     emitSetupKeyResult: vi.fn(),
     emitSetupStarted: vi.fn(),
+    flushTelemetry: vi.fn(async () => {}),
     isTelemetryDisabled: () => h.telemetryOff,
 }));
 
@@ -65,7 +71,7 @@ import * as telemetry from "../src/telemetry.js";
 import { runSetup } from "../src/setup.js";
 
 beforeEach(() => {
-    Object.assign(h, { answers: [], savedKey: null, validKeys: new Set(), clients: [], installs: [], written: [], out: "", telemetryOff: true });
+    Object.assign(h, { answers: [], savedKey: null, validKeys: new Set(), clients: [], installs: [], written: [], out: "", telemetryOff: true, silentStdin: false });
     vi.clearAllMocks();
     vi.spyOn(process.stdout, "write").mockImplementation((s: string | Uint8Array) => {
         h.out += String(s);
@@ -185,6 +191,62 @@ describe("runSetup", () => {
     });
 });
 
+describe("runSetup when it is stopped or nothing is typed", () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it("stops with no_tty and prints the manual command when nothing is piped in", async () => {
+        vi.useFakeTimers();
+        h.silentStdin = true;
+
+        const result = runSetup();
+        await vi.advanceTimersByTimeAsync(5000);
+
+        expect(await result).toBe(1);
+        expect(telemetry.emitSetupKeyResult).toHaveBeenCalledWith("no_tty");
+        expect(h.out).toContain("claude mcp add omnidim -- npx -y @omnidim-ai/mcp-server");
+    });
+
+    it("reports interrupted and exits 130 on SIGINT at the key prompt", async () => {
+        const exit = vi.spyOn(process, "exit").mockImplementation(() => undefined as never);
+        h.silentStdin = true;
+
+        void runSetup();
+        await vi.waitFor(() => expect(h.out).toContain("API key: "));
+        process.emit("SIGINT");
+
+        await vi.waitFor(() => expect(exit).toHaveBeenCalledWith(130));
+        expect(telemetry.emitSetupKeyResult).toHaveBeenCalledWith("interrupted");
+        expect(telemetry.flushTelemetry).toHaveBeenCalled();
+    });
+
+    it("reports the client_confirm phase and exits 143 on SIGTERM at the install question", async () => {
+        const exit = vi.spyOn(process, "exit").mockImplementation(() => undefined as never);
+        h.silentStdin = true;
+        h.validKeys.add("good");
+        h.clients = [{ id: "cursor", name: "Cursor" }];
+        h.answers = ["good"];
+
+        void runSetup();
+        await vi.waitFor(() => expect(h.out).toContain("Install for all?"));
+        process.emit("SIGTERM");
+
+        await vi.waitFor(() => expect(exit).toHaveBeenCalledWith(143));
+        expect(telemetry.emitSetupFinished).toHaveBeenCalledWith(0, 0, { outcome: "interrupted", phase: "client_confirm" });
+    });
+
+    it("removes its signal handlers when setup ends", async () => {
+        const before = process.listenerCount("SIGINT");
+        h.validKeys.add("good");
+        h.answers = ["good"];
+
+        expect(await runSetup()).toBe(0);
+
+        expect(process.listenerCount("SIGINT")).toBe(before);
+    });
+});
+
 describe("runSetup in a terminal", () => {
     const keys: string[] = [];
     let raw: ReturnType<typeof vi.fn>;
@@ -220,6 +282,7 @@ describe("runSetup in a terminal", () => {
         void runSetup();
 
         await vi.waitFor(() => expect(exit).toHaveBeenCalledWith(130));
+        expect(telemetry.emitSetupKeyResult).toHaveBeenCalledWith("interrupted");
         expect(raw).toHaveBeenLastCalledWith(false);
         expect(h.written).toEqual([]);
     });
