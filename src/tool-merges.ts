@@ -11,7 +11,7 @@ export const MERGE_GROUPS: Record<string, MergeGroup> = {
     "field": "action"
   },
   "bulkCallActions": {
-    "description": "Start, cancel, pause, resume or reschedule a bulk-call campaign.",
+    "description": "Start, cancel, pause, resume or reschedule a bulk-call campaign, or cancel its scheduled retries.",
     "field": "action"
   },
   "agentKnowledgeBaseActions": {
@@ -28,6 +28,10 @@ export const MERGE_GROUPS: Record<string, MergeGroup> = {
   },
   "whatsappConversationActions": {
     "description": "Take a conversation from the agent so your team answers, or hand it back to the agent.",
+    "field": "action"
+  },
+  "whatsappNumberActions": {
+    "description": "Change a WhatsApp number's settings, register it with Meta, or block and unblock contacts on WhatsApp.",
     "field": "action"
   },
   "whatsappCampaignActions": {
@@ -92,6 +96,13 @@ export const MERGE_MEMBERS: Record<string, MergeMember> = {
     "tool": "bulkCallActions",
     "actions": [
       "start"
+    ],
+    "passes": false
+  },
+  "cancelBulkCallRetries": {
+    "tool": "bulkCallActions",
+    "actions": [
+      "cancel_retries"
     ],
     "passes": false
   },
@@ -162,6 +173,34 @@ export const MERGE_MEMBERS: Record<string, MergeMember> = {
     "tool": "whatsappConversationActions",
     "actions": [
       "hand_back"
+    ],
+    "passes": false
+  },
+  "updateWhatsappNumberSettings": {
+    "tool": "whatsappNumberActions",
+    "actions": [
+      "update_settings"
+    ],
+    "passes": false
+  },
+  "registerWhatsappNumber": {
+    "tool": "whatsappNumberActions",
+    "actions": [
+      "register"
+    ],
+    "passes": false
+  },
+  "blockWhatsappContacts": {
+    "tool": "whatsappNumberActions",
+    "actions": [
+      "block"
+    ],
+    "passes": false
+  },
+  "unblockWhatsappContacts": {
+    "tool": "whatsappNumberActions",
+    "actions": [
+      "unblock"
     ],
     "passes": false
   },
