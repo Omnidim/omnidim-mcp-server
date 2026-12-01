@@ -45,7 +45,7 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "openWorldHint": false
   },
   "agentIntegrationActions": {
-    "title": "Attach or detach integration",
+    "title": "Attach, detach or edit integration",
     "readOnlyHint": false,
     "destructiveHint": true,
     "openWorldHint": true
@@ -57,7 +57,7 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "openWorldHint": false
   },
   "agentVersionActions": {
-    "title": "Rename, delete or restore agent version",
+    "title": "Publish, restore or manage agent versions",
     "readOnlyHint": false,
     "destructiveHint": true,
     "openWorldHint": false
@@ -110,8 +110,20 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "destructiveHint": true,
     "openWorldHint": false
   },
+  "cancelWorkflowExecutions": {
+    "title": "Cancel workflow runs",
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "openWorldHint": false
+  },
   "createAgent": {
     "title": "Create agent",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
+  "createAgentDemoLink": {
+    "title": "Create agent demo link",
     "readOnlyHint": false,
     "destructiveHint": false,
     "openWorldHint": false
@@ -303,6 +315,11 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "readOnlyHint": true,
     "openWorldHint": false
   },
+  "getMemoryCaller": {
+    "title": "Get caller memory",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  },
   "getPlanAndAddons": {
     "title": "Get plan and add-ons",
     "readOnlyHint": true,
@@ -470,6 +487,11 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "readOnlyHint": true,
     "openWorldHint": false
   },
+  "listMemoryCallers": {
+    "title": "List remembered callers",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  },
   "listPayments": {
     "title": "List payments",
     "readOnlyHint": true,
@@ -590,6 +612,18 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
   "previewWhatsappNumbers": {
     "title": "Preview WhatsApp numbers to import",
     "readOnlyHint": true,
+    "openWorldHint": false
+  },
+  "publishAgent": {
+    "title": "Publish agent",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
+  "publishAgentVersion": {
+    "title": "Publish agent version",
+    "readOnlyHint": false,
+    "destructiveHint": false,
     "openWorldHint": false
   },
   "publishWorkflow": {
@@ -729,16 +763,40 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "destructiveHint": true,
     "openWorldHint": true
   },
+  "unpublishAgent": {
+    "title": "Unpublish agent",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
   "updateAgent": {
     "title": "Update agent",
     "readOnlyHint": false,
     "destructiveHint": true,
     "openWorldHint": false
   },
+  "updateBulkCallAutoRetry": {
+    "title": "Change auto retry",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
+  "updateBulkCallReportVariables": {
+    "title": "Set report variables",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
   "updateClonedVoice": {
     "title": "Update cloned voice",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "openWorldHint": false
+  },
+  "updateCustomApiIntegration": {
+    "title": "Edit custom API integration",
+    "readOnlyHint": false,
+    "destructiveHint": false,
     "openWorldHint": false
   },
   "updatePostCallAction": {
