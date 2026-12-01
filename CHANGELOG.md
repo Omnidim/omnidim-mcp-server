@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.28.2](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.28.1...v0.28.2) (2026-12-01)
+
+
+### Fixed
+
+* report setup stopped at the key prompt and stop waiting when nothing is piped in ([#167](https://github.com/Omnidim/omnidim-mcp-server/issues/167)) ([c811c4b](https://github.com/Omnidim/omnidim-mcp-server/commit/c811c4b81219146329c6de3d1d23fabf80613b49))
+
 ## [0.28.1](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.28.0...v0.28.1) (2026-11-30)
 
 
