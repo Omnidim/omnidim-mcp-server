@@ -12,11 +12,13 @@ import {
     emitSetupFinished,
     emitSetupKeyResult,
     emitSetupStarted,
+    flushTelemetry,
     isTelemetryDisabled,
     type SetupKeyOutcome,
 } from "./telemetry.js";
 
 const PROD_API = "https://omnidim.io/api/v1";
+const MANUAL_ADD = "claude mcp add omnidim -- npx -y @omnidim-ai/mcp-server";
 
 const dim = (s: string): string => `\x1b[2m${s}\x1b[0m`;
 const italicDim = (s: string): string => `\x1b[2;3m${s}\x1b[0m`;
@@ -35,16 +37,38 @@ export function pickClosingLine(): string {
     return CLOSING_LINES[Math.floor(Math.random() * CLOSING_LINES.length)];
 }
 
-function readPipedLine(stdin: NodeJS.ReadStream): Promise<string> {
+const PIPED_KEY_WAIT_MS = 5000;
+const ABORT_FLUSH_MS = 1500;
+
+type SetupPhase = "key_prompt" | "client_confirm";
+let setupPhase: SetupPhase = "key_prompt";
+
+async function abortSetup(exitCode: number): Promise<void> {
+    void (setupPhase === "key_prompt"
+        ? emitSetupKeyResult("interrupted")
+        : emitSetupFinished(0, 0, { outcome: "interrupted", phase: setupPhase }));
+    await Promise.race([
+        flushTelemetry(),
+        new Promise((resolve) => setTimeout(resolve, ABORT_FLUSH_MS).unref()),
+    ]);
+    process.exit(exitCode);
+}
+
+const onSigint = (): void => void abortSetup(130);
+const onSigterm = (): void => void abortSetup(143);
+
+function readPipedLine(stdin: NodeJS.ReadStream): Promise<string | null> {
     const rl = createInterface({ input: stdin, output: process.stdout, terminal: false });
     return new Promise((resolve) => {
         let settled = false;
-        const done = (line: string) => {
+        const done = (line: string | null) => {
             if (settled) return;
             settled = true;
+            clearTimeout(nothingPiped);
             rl.close();
             resolve(line);
         };
+        const nothingPiped = setTimeout(() => done(null), PIPED_KEY_WAIT_MS);
         rl.once("line", done);
         rl.once("close", () => done(""));
     });
@@ -76,7 +100,8 @@ function readMaskedKeys(stdin: NodeJS.ReadStream): Promise<string> {
                 if (code === 3) {
                     cleanup();
                     process.stdout.write("\n");
-                    process.exit(130);
+                    void abortSetup(130);
+                    return;
                 }
                 if (code === 127 || code === 8) {
                     buf = erase(buf);
@@ -93,13 +118,14 @@ function readMaskedKeys(stdin: NodeJS.ReadStream): Promise<string> {
     });
 }
 
-function readMaskedLine(prompt: string): Promise<string> {
+function readMaskedLine(prompt: string): Promise<string | null> {
     process.stdout.write(prompt);
     return process.stdin.isTTY === true ? readMaskedKeys(process.stdin) : readPipedLine(process.stdin);
 }
 
 async function ask(question: string): Promise<string> {
     const rl = createInterface({ input: process.stdin, output: process.stdout });
+    rl.on("SIGINT", onSigint);
     try {
         return (await rl.question(question)).trim().toLowerCase();
     } finally {
@@ -164,7 +190,14 @@ async function enterNewKey(): Promise<string | null> {
     process.stdout.write(`  Get a key at ${dim("omnidim.io/api-management")}\n`);
     let lastReason: KeyFailureReason | null = null;
     for (let attempt = 0; attempt < 3; attempt++) {
-        const input = (await readMaskedLine("  API key: ")).trim();
+        const line = await readMaskedLine("  API key: ");
+        if (line === null) {
+            void emitSetupKeyResult("no_tty");
+            process.stdout.write(red("\n  no key typed: this is not a terminal.\n"));
+            process.stdout.write(`  ${dim("Run setup in a terminal, or add it by hand:")}\n    ${MANUAL_ADD}\n\n`);
+            return null;
+        }
+        const input = line.trim();
         if (!input) {
             process.stdout.write(red("  empty input, try again\n"));
             continue;
@@ -184,8 +217,6 @@ async function enterNewKey(): Promise<string | null> {
     process.stdout.write(red("\n  three failed attempts, aborting.\n"));
     return null;
 }
-
-const MANUAL_ADD = "claude mcp add omnidim -- npx -y @omnidim-ai/mcp-server";
 
 function installForClients(targets: ClientTarget[], apiKey: string): { installed: number; failed: number } {
     let installed = 0;
@@ -222,6 +253,18 @@ function printTelemetryNote(): void {
 }
 
 export async function runSetup(): Promise<number> {
+    setupPhase = "key_prompt";
+    process.on("SIGINT", onSigint);
+    process.on("SIGTERM", onSigterm);
+    try {
+        return await runSetupSteps();
+    } finally {
+        process.off("SIGINT", onSigint);
+        process.off("SIGTERM", onSigterm);
+    }
+}
+
+async function runSetupSteps(): Promise<number> {
     await printAnimatedSetupBanner();
     void emitSetupStarted();
 
@@ -238,6 +281,7 @@ export async function runSetup(): Promise<number> {
 
     process.stdout.write("  Detected:\n");
     for (const t of detected) process.stdout.write(`    ${dim("•")} ${t.name}\n`);
+    setupPhase = "client_confirm";
     if (declined(await ask("\n  Install for all? [Y/n] "))) {
         void emitSetupFinished(0, 0);
         return 0;

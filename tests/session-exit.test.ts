@@ -60,4 +60,18 @@ describe("setup exit", () => {
         expect(branch.indexOf("await flushTelemetry()")).toBeGreaterThan(-1);
         expect(branch.indexOf("await flushTelemetry()")).toBeLessThan(branch.indexOf("process.exit(code)"));
     });
+
+    signals.each([["SIGINT", 130], ["SIGTERM", 143]] as const)(
+        "exits %s with %i at the key prompt instead of the server's exit 0",
+        async (signal, code) => {
+            const child = spawn(process.execPath, [BINARY, "setup"], {
+                env: { ...process.env, DO_NOT_TRACK: "1", HOME: mkdtempSync(join(tmpdir(), "setup-")) },
+                stdio: ["pipe", "ignore", "ignore"],
+            });
+            setTimeout(() => child.kill(signal), 1000);
+            const exitCode = await new Promise((done) => child.on("exit", (c) => done(c)));
+            expect(exitCode).toBe(code);
+        },
+        10000,
+    );
 });
