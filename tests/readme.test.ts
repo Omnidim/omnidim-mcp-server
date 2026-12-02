@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { MERGE_GROUPS, MERGE_MEMBERS } from "../src/tool-merges.js";
 
-const toolSources = ["index.ts", "workflow-canvas.ts", "docs-tools.ts"].map((f) =>
+const toolSources = ["index.ts", "workflow-canvas.ts", "docs-tools.ts", "connect-tool.ts"].map((f) =>
     readFileSync(resolve(__dirname, "../src", f), "utf8"),
 );
 const readme = readFileSync(resolve(__dirname, "../README.md"), "utf8");

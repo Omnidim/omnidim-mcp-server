@@ -396,30 +396,6 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "destructiveHint": true,
     "openWorldHint": false
   },
-  "importExotelNumber": {
-    "title": "Import Exotel number",
-    "readOnlyHint": false,
-    "destructiveHint": false,
-    "openWorldHint": false
-  },
-  "importSipTrunk": {
-    "title": "Import SIP trunk",
-    "readOnlyHint": false,
-    "destructiveHint": false,
-    "openWorldHint": false
-  },
-  "importTwilioNumber": {
-    "title": "Import Twilio number",
-    "readOnlyHint": false,
-    "destructiveHint": false,
-    "openWorldHint": false
-  },
-  "importWhatsappNumbers": {
-    "title": "Import WhatsApp numbers",
-    "readOnlyHint": false,
-    "destructiveHint": true,
-    "openWorldHint": true
-  },
   "launchWhatsappCampaign": {
     "title": "Launch WhatsApp campaign",
     "readOnlyHint": false,
@@ -609,11 +585,6 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "destructiveHint": true,
     "openWorldHint": false
   },
-  "previewWhatsappNumbers": {
-    "title": "Preview WhatsApp numbers to import",
-    "readOnlyHint": true,
-    "openWorldHint": false
-  },
   "publishAgent": {
     "title": "Publish agent",
     "readOnlyHint": false,
@@ -643,12 +614,6 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "readOnlyHint": false,
     "destructiveHint": true,
     "openWorldHint": false
-  },
-  "registerWhatsappNumber": {
-    "title": "Register WhatsApp number with Meta",
-    "readOnlyHint": false,
-    "destructiveHint": true,
-    "openWorldHint": true
   },
   "releasePhoneNumber": {
     "title": "Release phone number",

@@ -12,6 +12,7 @@ const HAND_MARKS: Record<string, ToolAnnotations> = {
   searchDocs: { title: "Search the docs", readOnlyHint: true, openWorldHint: false },
   readDoc: { title: "Read a docs page", readOnlyHint: true, openWorldHint: false },
   readGuide: { title: "Read a playbook or guide", readOnlyHint: true, openWorldHint: false },
+  connectPhoneNumber: { title: "Connect your own number", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
 };
 
 export function toolAnnotations(def: { name: string; method: string }): ToolAnnotations {
