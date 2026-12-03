@@ -75,6 +75,8 @@ describe("skills over MCP on the stdio server", () => {
             "omnidim-build-agent",
             "omnidim-build-workflow",
             "omnidim-run-campaign",
+            "omnidim-test-agent",
+            "omnidim-troubleshoot",
         ]);
         const resources = list.result.skills.flatMap((s: any) => s.resources);
         resources.forEach((resource: any, i: number) => {
@@ -98,13 +100,14 @@ describe("skills over MCP on the stdio server", () => {
         expect(missing.error.code).toBe(-32602);
     }, 15_000);
 
-    it("serves only the review skill in read-only mode", async () => {
+    it("serves only the read-only skills in read-only mode", async () => {
         const list = await withServer({ OMNIDIM_READONLY: "1" }, async (rpc) => {
             await rpc("server/discover");
             return rpc("skills/list");
         });
 
-        expect(list.result.skills.map((s: any) => s.frontmatter.name)).toEqual(["omnidim-audit-calls"]);
+        const skills: { frontmatter: { name: string } }[] = list.result.skills;
+        expect(skills.map((s) => s.frontmatter.name)).toEqual(["omnidim-audit-calls", "omnidim-troubleshoot"]);
     }, 15_000);
 
     it("still serves clients that open with the 2025 handshake", async () => {
