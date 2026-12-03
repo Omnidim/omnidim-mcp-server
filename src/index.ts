@@ -13,6 +13,7 @@ import { keepReadOnlyTools, readOnlyMode, toolAnnotations } from "./tool-annotat
 import { addShowWorkflow } from "./workflow-canvas.js";
 import { toolDescription, toolMeta } from "./tool-hints.js";
 import { addDocsTools, callDocsTool, isDocsTool } from "./docs-tools.js";
+import { addConnectTool, callConnectTool, isConnectTool } from "./connect-tool.js";
 import { flatInputSchema, nestBodyArgs } from "./flat-args.js";
 import { foldMergedTools, isMergedTool, pickMergedAction, unknownToolMessage } from "./merged-tools.js";
 import { notifyUpdates } from "./update-notifier.js";
@@ -409,7 +410,7 @@ response in its reply. The agent fills parameters marked \`isLLMGenerated\`
 from the conversation.
 
 (Tags: Integrations)`,
-    inputSchema: {"type":"object","properties":{"requestBody":{"type":"object","required":["name","url","method"],"properties":{"name":{"type":"string","description":"A name for the integration."},"description":{"type":"string","description":"What the endpoint does. The agent reads this to decide\nwhen to call it, so say what it returns and when it is useful.\n"},"url":{"type":"string","format":"uri"},"method":{"type":"string","enum":["GET","POST","PUT","PATCH","DELETE"]},"headers":{"type":"array","description":"Fixed headers sent on every request.","items":{"type":"object","required":["key","value"],"properties":{"key":{"type":"string"},"value":{"type":"string"}}}},"query_params":{"type":"array","description":"Query string parameters.","items":{"type":"object","description":"One query or body parameter of a custom API. With `isLLMGenerated`\ntrue the agent fills the value from the conversation, guided by\n`description`. With it false, the text in `description` is sent as a\nfixed value.\n","required":["key"],"properties":{"key":{"type":"string","description":"The parameter name your endpoint expects."},"description":{"type":"string","description":"What the agent should put here, or the fixed value when `isLLMGenerated` is false."},"type":{"type":"string","enum":["string","number","boolean","object","array"],"default":"string"},"required":{"type":"boolean","description":"Whether the agent must supply this parameter."},"isLLMGenerated":{"type":"boolean","default":true,"description":"Let the agent fill this value from the conversation."},"children":{"type":"array","description":"Nested fields of an `object` or `array` body parameter. Query parameters have no children.","items":{"type":"object"}}}}},"body_params":{"type":"array","description":"Request body fields, sent as JSON. A GET request sends no\nbody. Every request with a body also carries the call's\n`from_number`, `to_number` and `call_sid`.\n","items":{"type":"object","description":"One query or body parameter of a custom API. With `isLLMGenerated`\ntrue the agent fills the value from the conversation, guided by\n`description`. With it false, the text in `description` is sent as a\nfixed value.\n","required":["key"],"properties":{"key":{"type":"string","description":"The parameter name your endpoint expects."},"description":{"type":"string","description":"What the agent should put here, or the fixed value when `isLLMGenerated` is false."},"type":{"type":"string","enum":["string","number","boolean","object","array"],"default":"string"},"required":{"type":"boolean","description":"Whether the agent must supply this parameter."},"isLLMGenerated":{"type":"boolean","default":true,"description":"Let the agent fill this value from the conversation."},"children":{"type":"array","description":"Nested fields of an `object` or `array` body parameter. Query parameters have no children.","items":{"type":"object"}}}}},"request_timeout":{"type":"number","default":10,"description":"Seconds to wait for your endpoint before the agent moves on."}},"description":"The JSON request body."}},"required":["requestBody"]},
+    inputSchema: {"type":"object","properties":{"requestBody":{"type":"object","required":["name","url","method"],"properties":{"name":{"type":"string","description":"A name for the integration."},"description":{"type":"string","description":"What the endpoint does. The agent reads this to decide\nwhen to call it, so say what it returns and when it is useful.\n"},"url":{"type":"string","format":"uri"},"method":{"type":"string","enum":["GET","POST","PUT","PATCH","DELETE"]},"query_params":{"type":"array","description":"Query string parameters.","items":{"type":"object","description":"One query or body parameter of a custom API. With `isLLMGenerated`\ntrue the agent fills the value from the conversation, guided by\n`description`. With it false, the text in `description` is sent as a\nfixed value.\n","required":["key"],"properties":{"key":{"type":"string","description":"The parameter name your endpoint expects."},"description":{"type":"string","description":"What the agent should put here, or the fixed value when `isLLMGenerated` is false."},"type":{"type":"string","enum":["string","number","boolean","object","array"],"default":"string"},"required":{"type":"boolean","description":"Whether the agent must supply this parameter."},"isLLMGenerated":{"type":"boolean","default":true,"description":"Let the agent fill this value from the conversation."},"children":{"type":"array","description":"Nested fields of an `object` or `array` body parameter. Query parameters have no children.","items":{"type":"object"}}}}},"body_params":{"type":"array","description":"Request body fields, sent as JSON. A GET request sends no\nbody. Every request with a body also carries the call's\n`from_number`, `to_number` and `call_sid`.\n","items":{"type":"object","description":"One query or body parameter of a custom API. With `isLLMGenerated`\ntrue the agent fills the value from the conversation, guided by\n`description`. With it false, the text in `description` is sent as a\nfixed value.\n","required":["key"],"properties":{"key":{"type":"string","description":"The parameter name your endpoint expects."},"description":{"type":"string","description":"What the agent should put here, or the fixed value when `isLLMGenerated` is false."},"type":{"type":"string","enum":["string","number","boolean","object","array"],"default":"string"},"required":{"type":"boolean","description":"Whether the agent must supply this parameter."},"isLLMGenerated":{"type":"boolean","default":true,"description":"Let the agent fill this value from the conversation."},"children":{"type":"array","description":"Nested fields of an `object` or `array` body parameter. Query parameters have no children.","items":{"type":"object"}}}}},"request_timeout":{"type":"number","default":10,"description":"Seconds to wait for your endpoint before the agent moves on."}},"description":"The JSON request body."}},"required":["requestBody"]},
     method: "post",
     pathTemplate: "/integrations/custom-api",
     executionParameters: [],
@@ -426,7 +427,7 @@ back hidden as \`********\` from listings: send the real value or leave
 \`headers\` out. Only the person who created the integration can edit it.
 
 (Tags: Integrations)`,
-    inputSchema: {"type":"object","properties":{"integration_id":{"type":"number","description":"The ID of the custom API integration."},"requestBody":{"type":"object","properties":{"name":{"type":"string","description":"A name for the integration."},"description":{"type":"string","description":"What the endpoint does. The agent reads this to decide when to call it."},"url":{"type":"string","format":"uri"},"method":{"type":"string","enum":["GET","POST","PUT","PATCH","DELETE"]},"headers":{"type":"array","description":"Fixed headers sent on every request. Replaces the whole list.","items":{"type":"object","required":["key","value"],"properties":{"key":{"type":"string"},"value":{"type":"string"}}}},"query_params":{"type":"array","description":"Query string parameters. Replaces the whole list.","items":{"type":"object","description":"One query or body parameter of a custom API. With `isLLMGenerated`\ntrue the agent fills the value from the conversation, guided by\n`description`. With it false, the text in `description` is sent as a\nfixed value.\n","required":["key"],"properties":{"key":{"type":"string","description":"The parameter name your endpoint expects."},"description":{"type":"string","description":"What the agent should put here, or the fixed value when `isLLMGenerated` is false."},"type":{"type":"string","enum":["string","number","boolean","object","array"],"default":"string"},"required":{"type":"boolean","description":"Whether the agent must supply this parameter."},"isLLMGenerated":{"type":"boolean","default":true,"description":"Let the agent fill this value from the conversation."},"children":{"type":"array","description":"Nested fields of an `object` or `array` body parameter. Query parameters have no children.","items":{"type":"object"}}}}},"body_params":{"type":"array","description":"Request body fields, sent as JSON. Replaces the whole list.","items":{"type":"object","description":"One query or body parameter of a custom API. With `isLLMGenerated`\ntrue the agent fills the value from the conversation, guided by\n`description`. With it false, the text in `description` is sent as a\nfixed value.\n","required":["key"],"properties":{"key":{"type":"string","description":"The parameter name your endpoint expects."},"description":{"type":"string","description":"What the agent should put here, or the fixed value when `isLLMGenerated` is false."},"type":{"type":"string","enum":["string","number","boolean","object","array"],"default":"string"},"required":{"type":"boolean","description":"Whether the agent must supply this parameter."},"isLLMGenerated":{"type":"boolean","default":true,"description":"Let the agent fill this value from the conversation."},"children":{"type":"array","description":"Nested fields of an `object` or `array` body parameter. Query parameters have no children.","items":{"type":"object"}}}}},"request_timeout":{"type":"number","minimum":1,"description":"Seconds to wait for your endpoint before the agent moves on."}},"description":"The JSON request body."}},"required":["integration_id","requestBody"]},
+    inputSchema: {"type":"object","properties":{"integration_id":{"type":"number","description":"The ID of the custom API integration."},"requestBody":{"type":"object","properties":{"name":{"type":"string","description":"A name for the integration."},"description":{"type":"string","description":"What the endpoint does. The agent reads this to decide when to call it."},"url":{"type":"string","format":"uri"},"method":{"type":"string","enum":["GET","POST","PUT","PATCH","DELETE"]},"query_params":{"type":"array","description":"Query string parameters. Replaces the whole list.","items":{"type":"object","description":"One query or body parameter of a custom API. With `isLLMGenerated`\ntrue the agent fills the value from the conversation, guided by\n`description`. With it false, the text in `description` is sent as a\nfixed value.\n","required":["key"],"properties":{"key":{"type":"string","description":"The parameter name your endpoint expects."},"description":{"type":"string","description":"What the agent should put here, or the fixed value when `isLLMGenerated` is false."},"type":{"type":"string","enum":["string","number","boolean","object","array"],"default":"string"},"required":{"type":"boolean","description":"Whether the agent must supply this parameter."},"isLLMGenerated":{"type":"boolean","default":true,"description":"Let the agent fill this value from the conversation."},"children":{"type":"array","description":"Nested fields of an `object` or `array` body parameter. Query parameters have no children.","items":{"type":"object"}}}}},"body_params":{"type":"array","description":"Request body fields, sent as JSON. Replaces the whole list.","items":{"type":"object","description":"One query or body parameter of a custom API. With `isLLMGenerated`\ntrue the agent fills the value from the conversation, guided by\n`description`. With it false, the text in `description` is sent as a\nfixed value.\n","required":["key"],"properties":{"key":{"type":"string","description":"The parameter name your endpoint expects."},"description":{"type":"string","description":"What the agent should put here, or the fixed value when `isLLMGenerated` is false."},"type":{"type":"string","enum":["string","number","boolean","object","array"],"default":"string"},"required":{"type":"boolean","description":"Whether the agent must supply this parameter."},"isLLMGenerated":{"type":"boolean","default":true,"description":"Let the agent fill this value from the conversation."},"children":{"type":"array","description":"Nested fields of an `object` or `array` body parameter. Query parameters have no children.","items":{"type":"object"}}}}},"request_timeout":{"type":"number","minimum":1,"description":"Seconds to wait for your endpoint before the agent moves on."}},"description":"The JSON request body."}},"required":["integration_id","requestBody"]},
     method: "patch",
     pathTemplate: "/integrations/custom-api/{integration_id}",
     executionParameters: [{"name":"integration_id","in":"path"}],
@@ -1290,45 +1291,6 @@ agent are removed.
     tags: ["Phone numbers"],
     deprecated: false
   }],
-  ["importTwilioNumber", {
-    name: "importTwilioNumber",
-    description: `Import an existing Twilio number by providing your Twilio credentials.
-(Tags: Phone numbers)`,
-    inputSchema: {"type":"object","properties":{"requestBody":{"type":"object","required":["phone_number","account_sid","account_token"],"properties":{"phone_number":{"type":"string","description":"Phone number in E.164 format (starting with `+`)."},"account_sid":{"type":"string","description":"Your Twilio account SID."},"account_token":{"type":"string","description":"Your Twilio auth token."},"name":{"type":"string","description":"Optional friendly name for the imported number."}},"description":"The JSON request body."}},"required":["requestBody"]},
-    method: "post",
-    pathTemplate: "/phone_number/import/twilio",
-    executionParameters: [],
-    requestBodyContentType: "application/json",
-    securityRequirements: [{"BearerAuth":[]}],
-    tags: ["Phone numbers"],
-    deprecated: false
-  }],
-  ["importExotelNumber", {
-    name: "importExotelNumber",
-    description: `Import an Exotel number by providing your Exotel credentials.
-(Tags: Phone numbers)`,
-    inputSchema: {"type":"object","properties":{"requestBody":{"type":"object","required":["exotel_phone_number","exotel_api_key","exotel_api_token","exotel_subdomain","exotel_account_sid","exotel_app_id"],"properties":{"exotel_phone_number":{"type":"string","description":"Exotel phone number in E.164 format."},"exotel_api_key":{"type":"string","description":"Your Exotel API key."},"exotel_api_token":{"type":"string","description":"Your Exotel API token."},"exotel_subdomain":{"type":"string","description":"Your Exotel subdomain (e.g. `your-account.in.exotel.com`)."},"exotel_account_sid":{"type":"string","description":"Your Exotel account SID."},"exotel_app_id":{"type":"string","description":"The Exotel App ID configured for the bot."},"name":{"type":"string","description":"Optional friendly name for the imported number."}},"description":"The JSON request body."}},"required":["requestBody"]},
-    method: "post",
-    pathTemplate: "/phone_number/import/exotel",
-    executionParameters: [],
-    requestBodyContentType: "application/json",
-    securityRequirements: [{"BearerAuth":[]}],
-    tags: ["Phone numbers"],
-    deprecated: false
-  }],
-  ["importSipTrunk", {
-    name: "importSipTrunk",
-    description: `Import a phone number associated with a SIP trunk.
-(Tags: Phone numbers)`,
-    inputSchema: {"type":"object","properties":{"requestBody":{"type":"object","required":["phone_number","sip_host","sip_trunk_name"],"properties":{"phone_number":{"type":"string","description":"Phone number in E.164 format (starting with `+`)."},"sip_host":{"type":"string","description":"SIP server hostname or IP."},"sip_trunk_name":{"type":"string","description":"Name for this SIP trunk (must be unique within your account)."},"name":{"type":"string","description":"Optional friendly name for the imported number."},"sip_port":{"type":"number","default":5060,"description":"SIP server port."},"sip_username":{"type":"string","description":"SIP authentication username."},"sip_password":{"type":"string","format":"password","description":"SIP authentication password."},"sip_dial_prefix":{"type":"string","description":"Digits added in front of every number dialed through this trunk. See `sip_strip_country_code` for how it combines with the country code."},"sip_strip_country_code":{"type":"boolean","description":"When true, the country code is removed from every number dialed through this trunk. When omitted and `sip_dial_prefix` is set, the country code is removed, so send `false` to keep it."},"sip_strip_plus":{"type":"boolean","description":"When true, strips the leading `+` from the dialed number."}},"description":"The JSON request body."}},"required":["requestBody"]},
-    method: "post",
-    pathTemplate: "/phone_number/import/sip",
-    executionParameters: [],
-    requestBodyContentType: "application/json",
-    securityRequirements: [{"BearerAuth":[]}],
-    tags: ["Phone numbers"],
-    deprecated: false
-  }],
   ["listLLMProviders", {
     name: "listLLMProviders",
     description: `Retrieve all available Large Language Model providers.
@@ -1984,55 +1946,6 @@ says what it can send.
     tags: ["WhatsApp"],
     deprecated: false
   }],
-  ["importWhatsappNumbers", {
-    name: "importWhatsappNumbers",
-    description: `Connect numbers from your WhatsApp Business Account with your Meta access
-token.
-
-List the numbers first with [Preview
-numbers](/docs/api-reference/whatsapp/previewWhatsappNumbers), then pass the
-ids you want.
-
-The token must never expire and must carry both
-\`whatsapp_business_management\` and \`whatsapp_business_messaging\`. A system
-user token does. Add \`app_secret\` to receive replies. Without it the number
-can send but not receive.
-
-Connecting a number again updates it. Send a new \`access_token\` or
-\`app_secret\` to change either. One number failing does not stop the others.
-It is listed in \`failed\` with the reason.
-
-(Tags: WhatsApp)`,
-    inputSchema: {"type":"object","properties":{"requestBody":{"type":"object","required":["waba_id","access_token","phone_number_ids"],"properties":{"waba_id":{"type":"string","description":"Your WhatsApp Business Account id, from WhatsApp Manager."},"access_token":{"type":"string","description":"A Meta access token that never expires, with both WhatsApp permissions. Stored, never returned."},"phone_number_ids":{"type":"array","minItems":1,"items":{"type":"string"},"description":"Meta's ids for the numbers to connect, as Preview numbers lists them."},"app_secret":{"type":"string","description":"Your Meta app's secret. Turns on replies. Stored, never returned."}},"description":"The JSON request body."}},"required":["requestBody"]},
-    method: "post",
-    pathTemplate: "/whatsapp/numbers",
-    executionParameters: [],
-    requestBodyContentType: "application/json",
-    securityRequirements: [{"BearerAuth":[]}],
-    tags: ["WhatsApp"],
-    deprecated: false
-  }],
-  ["previewWhatsappNumbers", {
-    name: "previewWhatsappNumbers",
-    description: `List the numbers on your WhatsApp Business Account with their health.
-Connects nothing.
-
-The access token is checked first, against the same rules as connecting, so
-a preview that passes can connect.
-
-Fix a number with \`needs_migration\` or \`needs_registration\` in WhatsApp
-Manager before you connect it, or its sends fail.
-
-(Tags: WhatsApp)`,
-    inputSchema: {"type":"object","properties":{"requestBody":{"type":"object","required":["waba_id","access_token"],"properties":{"waba_id":{"type":"string","description":"Your WhatsApp Business Account id, from WhatsApp Manager."},"access_token":{"type":"string","description":"A Meta access token that never expires, with both WhatsApp permissions."}},"description":"The JSON request body."}},"required":["requestBody"]},
-    method: "post",
-    pathTemplate: "/whatsapp/numbers/preview",
-    executionParameters: [],
-    requestBodyContentType: "application/json",
-    securityRequirements: [{"BearerAuth":[]}],
-    tags: ["WhatsApp"],
-    deprecated: false
-  }],
   ["getWhatsappNumber", {
     name: "getWhatsappNumber",
     description: `Get one number with its status, quality, messaging limit and what it can
@@ -2374,25 +2287,6 @@ Show the rate, then send again with \`acknowledge_voice_charges: true\`.
     tags: ["WhatsApp"],
     deprecated: false
   }],
-  ["registerWhatsappNumber", {
-    name: "registerWhatsappNumber",
-    description: `Register a Meta Cloud number with the WhatsApp Cloud API using its
-6-digit two-step verification PIN. This fixes health error 141000 and
-send error 133010.
-
-If two-step verification was never turned on for this number, this PIN
-becomes its PIN: tell the customer to keep it.
-
-(Tags: WhatsApp)`,
-    inputSchema: {"type":"object","properties":{"number_id":{"type":"number","description":"Id of a WhatsApp number in your workspace, from\n[listWhatsappNumbers](/docs/api-reference/whatsapp/listWhatsappNumbers).\nA number in another workspace answers `404`.\n"},"requestBody":{"type":"object","required":["pin"],"properties":{"pin":{"type":"string","pattern":"^[0-9]{6}$","description":"The 6-digit two-step verification PIN, as text."}},"description":"The JSON request body."}},"required":["number_id","requestBody"]},
-    method: "post",
-    pathTemplate: "/whatsapp/numbers/{number_id}/register",
-    executionParameters: [{"name":"number_id","in":"path"}],
-    requestBodyContentType: "application/json",
-    securityRequirements: [{"BearerAuth":[]}],
-    tags: ["WhatsApp"],
-    deprecated: false
-  }],
   ["listWhatsappBlockedContacts", {
     name: "listWhatsappBlockedContacts",
     description: `Contacts blocked on WhatsApp for this number. A blocked contact cannot
@@ -2635,6 +2529,7 @@ or already-canceled campaign cannot be canceled.
 ]);
 addShowWorkflow(toolDefinitionMap);
 addDocsTools(toolDefinitionMap);
+addConnectTool(toolDefinitionMap);
 addGuideTool(toolDefinitionMap);
 foldMergedTools(toolDefinitionMap);
 if (readOnlyMode()) keepReadOnlyTools(toolDefinitionMap);
@@ -2673,6 +2568,7 @@ server.setRequestHandler("tools/call", async (request: CallToolRequest): Promise
   }
   if (isDocsTool(toolName)) return await callDocsTool(toolName, toolArgs ?? {});
   if (isGuideTool(toolName)) return callGuideTool(toolArgs ?? {});
+  if (isConnectTool(toolName)) return callConnectTool(toolArgs ?? {});
   if (isMergedTool(toolDefinition)) {
     const picked = pickMergedAction(toolDefinition, toolArgs ?? {});
     if ("error" in picked) return { isError: true, content: [{ type: "text", text: `Error: ${picked.error}` }] };

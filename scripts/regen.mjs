@@ -264,7 +264,7 @@ if (!src.includes(bannerAnchor)) {
 }
 src = src.replace(
   bannerAnchor,
-  `${bannerAnchor}\nimport { readApiKey } from "./credentials.js";\nimport { isInteractive, printInteractiveHelp, startupBanner } from "./banner.js";\nimport { USER_AGENT } from "./package-info.js";\nimport { trimLargeResponse } from "./response-trim.js";\nimport { requestIdNote } from "./tool-errors.js";\nimport { beginSession, emitSessionCrash, emitSessionEnd, endSession, recordToolError, recordToolResult } from "./telemetry.js";\nimport { READ_GUIDE_INSTRUCTION, addGuideTool, callGuideTool, isGuideTool, registerProcedures } from "./procedures.js";\nimport { keepReadOnlyTools, readOnlyMode, toolAnnotations } from "./tool-annotations.js";\nimport { addShowWorkflow } from "./workflow-canvas.js";\nimport { toolDescription, toolMeta } from "./tool-hints.js";\nimport { addDocsTools, callDocsTool, isDocsTool } from "./docs-tools.js";\nimport { flatInputSchema, nestBodyArgs } from "./flat-args.js";\nimport { foldMergedTools, isMergedTool, pickMergedAction, unknownToolMessage } from "./merged-tools.js";\nimport { notifyUpdates } from "./update-notifier.js";\n`
+  `${bannerAnchor}\nimport { readApiKey } from "./credentials.js";\nimport { isInteractive, printInteractiveHelp, startupBanner } from "./banner.js";\nimport { USER_AGENT } from "./package-info.js";\nimport { trimLargeResponse } from "./response-trim.js";\nimport { requestIdNote } from "./tool-errors.js";\nimport { beginSession, emitSessionCrash, emitSessionEnd, endSession, recordToolError, recordToolResult } from "./telemetry.js";\nimport { READ_GUIDE_INSTRUCTION, addGuideTool, callGuideTool, isGuideTool, registerProcedures } from "./procedures.js";\nimport { keepReadOnlyTools, readOnlyMode, toolAnnotations } from "./tool-annotations.js";\nimport { addShowWorkflow } from "./workflow-canvas.js";\nimport { toolDescription, toolMeta } from "./tool-hints.js";\nimport { addDocsTools, callDocsTool, isDocsTool } from "./docs-tools.js";\nimport { addConnectTool, callConnectTool, isConnectTool } from "./connect-tool.js";\nimport { flatInputSchema, nestBodyArgs } from "./flat-args.js";\nimport { foldMergedTools, isMergedTool, pickMergedAction, unknownToolMessage } from "./merged-tools.js";\nimport { notifyUpdates } from "./update-notifier.js";\n`
 );
 
 src = src.replaceAll(
@@ -449,7 +449,7 @@ src = src.replace(
 
 src = src.replace(
   /(const toolDefinitionMap: Map<string, McpToolDefinition> = new Map\(\[[\s\S]*?\n\]\);\n)/,
-  `$1addShowWorkflow(toolDefinitionMap);\naddDocsTools(toolDefinitionMap);\naddGuideTool(toolDefinitionMap);\nfoldMergedTools(toolDefinitionMap);\nif (readOnlyMode()) keepReadOnlyTools(toolDefinitionMap);\n`
+  `$1addShowWorkflow(toolDefinitionMap);\naddDocsTools(toolDefinitionMap);\naddConnectTool(toolDefinitionMap);\naddGuideTool(toolDefinitionMap);\nfoldMergedTools(toolDefinitionMap);\nif (readOnlyMode()) keepReadOnlyTools(toolDefinitionMap);\n`
 );
 
 src = src.replace(
@@ -483,7 +483,7 @@ src = src.replace(
 
 src = src.replace(
   /(\n  return await executeApiTool\(toolName, toolDefinition, toolArgs \?\? \{\}, securitySchemes\);)/,
-  `\n  if (isDocsTool(toolName)) return await callDocsTool(toolName, toolArgs ?? {});\n  if (isGuideTool(toolName)) return callGuideTool(toolArgs ?? {});$1`
+  `\n  if (isDocsTool(toolName)) return await callDocsTool(toolName, toolArgs ?? {});\n  if (isGuideTool(toolName)) return callGuideTool(toolArgs ?? {});\n  if (isConnectTool(toolName)) return callConnectTool(toolArgs ?? {});$1`
 );
 
 src = src.replace('    inputSchema: def.inputSchema,\n    annotations: toolAnnotations(def)', '    inputSchema: flatInputSchema(def),\n    annotations: toolAnnotations(def)');
@@ -536,6 +536,8 @@ const REQUIRED = [
   'unknownToolMessage(toolName)',
   'if (isDocsTool(toolName)) return await callDocsTool',
   'if (isGuideTool(toolName)) return callGuideTool',
+  'addConnectTool(toolDefinitionMap);',
+  'if (isConnectTool(toolName)) return callConnectTool',
   'export const API_BASE_URL = "https://omnidim.io/api/v1";',
   'process.env.OMNIDIM_API_KEY ||',
   'isError: true, content: [{ type: "text", text: errorMessage }]',

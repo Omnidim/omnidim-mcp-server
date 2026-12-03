@@ -108,12 +108,12 @@ Each tool maps to one endpoint of the [OmniDimension API](https://docs.omnidim.i
 | Agents | Build, edit, version and publish voice agents, share demo links, read what they remember about callers, and set what happens after each call | 16 |
 | Calls | Place a call, read call logs and transcripts, and see what happened on a call step by step | 4 |
 | Call campaigns | Create, start, pace and retry bulk call campaigns | 15 |
-| Phone numbers | Search, buy, attach and import numbers (Twilio, Exotel, SIP), and see released numbers | 10 |
+| Phone numbers | Search, buy and attach numbers, link you to connect your own (Twilio, Exotel, SIP, WhatsApp), and see released numbers | 8 |
 | Workflows | Build, test and publish post-call workflows, and cancel their runs | 17 |
 | Knowledge base | Upload files and attach them to agents | 4 |
 | Voices and providers | Pick voices, models and providers, and manage cloned voices | 8 |
 | Integrations | Connect agents to your APIs and apps | 4 |
-| WhatsApp | Numbers and their settings, templates, conversations, campaigns and insights | 29 |
+| WhatsApp | Numbers and their settings, templates, conversations, campaigns and insights | 27 |
 | Test chats | Chat with an agent by text to test it: tools answer with results you script, and you get the transcript and extracted variables back | 4 |
 | Docs | Search and read [docs.omnidim.io](https://docs.omnidim.io), with no access to your account | 2 |
 | Account | Balance and its history, payments, plan, referrals, support cases, and a web call session | 8 |
@@ -126,12 +126,12 @@ Each tool maps to one endpoint of the [OmniDimension API](https://docs.omnidim.i
 | Agents | `listAgents`, `createAgent`, `getAgent`, `updateAgent`, `deleteAgent`, `listPostCallActions`, `addPostCallAction`, `deletePostCallAction`, `updatePostCallAction`, `listAgentVersions`, `createAgentVersion`, `diffAgentVersion`, `agentVersionActions`, `createAgentDemoLink`, `listMemoryCallers`, `getMemoryCaller` |
 | Calls | `dispatchCall`, `listCallLogs`, `getCallLog`, `getCallEvents` |
 | Call campaigns | `fetchBulkCalls`, `createBulkCall`, `addBulkCallContact`, `getBulkCall`, `bulkCallActions`, `listBulkCallLines`, `listBulkCallNumbers`, `addBulkCallNumber`, `setBulkCallNumberActive`, `addBulkCallContacts`, `setBulkCallConcurrency`, `setBulkCallRotation`, `retryBulkCall`, `setBulkCallDailyTimeControl`, `getBulkCallLiveStatus` |
-| Phone numbers | `listPhoneNumbers`, `searchPhoneNumbers`, `purchasePhoneNumber`, `releasePhoneNumber`, `setPhoneNumberAutoRenew`, `phoneNumberAgentActions`, `importTwilioNumber`, `importExotelNumber`, `importSipTrunk`, `listReleasedPhoneNumbers` |
+| Phone numbers | `listPhoneNumbers`, `searchPhoneNumbers`, `purchasePhoneNumber`, `releasePhoneNumber`, `setPhoneNumberAutoRenew`, `phoneNumberAgentActions`, `connectPhoneNumber`, `listReleasedPhoneNumbers` |
 | Workflows | `listWorkflows`, `createWorkflow`, `getWorkflow`, `editWorkflow`, `validateWorkflow`, `publishWorkflow`, `activateWorkflow`, `deactivateWorkflow`, `testWorkflow`, `listWorkflowExecutions`, `getWorkflowExecution`, `listWorkflowNodeTypes`, `getWorkflowNodeType`, `listWorkflowFieldOptions`, `deleteWorkflow`, `showWorkflow`, `cancelWorkflowExecutions` |
 | Knowledge base | `listKnowledgeBaseFiles`, `uploadKnowledgeBaseFile`, `agentKnowledgeBaseActions`, `deleteKnowledgeBaseFile` |
 | Voices and providers | `listProviders`, `listVoices`, `getVoice`, `listClonedVoices`, `getClonedVoice`, `deleteClonedVoice`, `updateClonedVoice`, `regenerateClonedVoiceSample` |
 | Integrations | `listIntegrations`, `createCustomApiIntegration`, `listAgentIntegrations`, `agentIntegrationActions` |
-| WhatsApp | `listWhatsappNumbers`, `importWhatsappNumbers`, `previewWhatsappNumbers`, `getWhatsappNumber`, `getWhatsappNumberSettings`, `whatsappNumberActions`, `listWhatsappBlockedContacts`, `getWhatsappNumberInsights`, `listWhatsappTemplates`, `createWhatsappTemplate`, `deleteWhatsappTemplate`, `syncWhatsappTemplates`, `getWhatsappCalling`, `setWhatsappCalling`, `listWhatsappConversations`, `getWhatsappConversation`, `whatsappConversationActions`, `listWhatsappMessages`, `sendWhatsappMessage`, `getWhatsappMessage`, `listWhatsappOptOuts`, `addWhatsappOptOut`, `liftWhatsappOptOut`, `listWhatsappCampaigns`, `createWhatsappCampaign`, `getWhatsappCampaign`, `listWhatsappCampaignContacts`, `addWhatsappCampaignContacts`, `whatsappCampaignActions` |
+| WhatsApp | `listWhatsappNumbers`, `getWhatsappNumber`, `getWhatsappNumberSettings`, `whatsappNumberActions`, `listWhatsappBlockedContacts`, `getWhatsappNumberInsights`, `listWhatsappTemplates`, `createWhatsappTemplate`, `deleteWhatsappTemplate`, `syncWhatsappTemplates`, `getWhatsappCalling`, `setWhatsappCalling`, `listWhatsappConversations`, `getWhatsappConversation`, `whatsappConversationActions`, `listWhatsappMessages`, `sendWhatsappMessage`, `getWhatsappMessage`, `listWhatsappOptOuts`, `addWhatsappOptOut`, `liftWhatsappOptOut`, `listWhatsappCampaigns`, `createWhatsappCampaign`, `getWhatsappCampaign`, `listWhatsappCampaignContacts`, `addWhatsappCampaignContacts`, `whatsappCampaignActions` |
 | Docs | `searchDocs`, `readDoc` |
 | Test chats | `createChatSession`, `sendChatMessage`, `endChatSession`, `getChatSession` |
 | Account | `getAccountBalance`, `getBalanceHistory`, `listPayments`, `getPlanAndAddons`, `getReferrals`, `listSupportCases`, `getSupportCase`, `createSession` |

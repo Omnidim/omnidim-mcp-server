@@ -70,7 +70,7 @@ describe("toolAnnotations", () => {
     it("marks tools that message customers or wire an agent to an outside URL destructive AND open-world", () => {
         for (const name of [
             "sendWhatsappMessage", "launchWhatsappCampaign", "resumeWhatsappCampaign",
-            "addWhatsappCampaignContacts", "importWhatsappNumbers", "attachAgentIntegration",
+            "addWhatsappCampaignContacts", "attachAgentIntegration",
         ]) {
             const a = toolAnnotations({ name, method: "post" });
             expect(a.destructiveHint, name).toBe(true);
@@ -86,9 +86,6 @@ describe("toolAnnotations", () => {
         }
     });
 
-    it("treats the WhatsApp import preview as read-only", () => {
-        expect(toolAnnotations({ name: "previewWhatsappNumbers", method: "post" }).readOnlyHint).toBe(true);
-    });
 
     it("titles every tool in the generated catalogue", () => {
         const src = readFileSync(resolve(__dirname, "../src/index.ts"), "utf8");

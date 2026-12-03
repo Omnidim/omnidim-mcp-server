@@ -31,7 +31,7 @@ export const MERGE_GROUPS: Record<string, MergeGroup> = {
     "field": "action"
   },
   "whatsappNumberActions": {
-    "description": "Change a WhatsApp number's settings, register it with Meta, or block and unblock contacts on WhatsApp.",
+    "description": "Change a WhatsApp number's settings, or block and unblock contacts on WhatsApp.",
     "field": "action"
   },
   "whatsappCampaignActions": {
@@ -222,13 +222,6 @@ export const MERGE_MEMBERS: Record<string, MergeMember> = {
     "tool": "whatsappNumberActions",
     "actions": [
       "update_settings"
-    ],
-    "passes": false
-  },
-  "registerWhatsappNumber": {
-    "tool": "whatsappNumberActions",
-    "actions": [
-      "register"
     ],
     "passes": false
   },
