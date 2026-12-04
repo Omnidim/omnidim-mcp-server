@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.32.0](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.31.1...v0.32.0) (2026-12-04)
+
+
+### Added
+
+* explain OmniDimension, cost and the first call to a newcomer's AI ([#184](https://github.com/Omnidim/omnidim-mcp-server/issues/184)) ([a0ea063](https://github.com/Omnidim/omnidim-mcp-server/commit/a0ea063fda4a35be1cae9d8cf4453e8d379b26c4))
+
+
+### Fixed
+
+* name Claude, Codex and Grok in the npm description ([#182](https://github.com/Omnidim/omnidim-mcp-server/issues/182)) ([5a43842](https://github.com/Omnidim/omnidim-mcp-server/commit/5a4384237882dd125da855a748d8b7af689d8f73))
+* name the full product in the listing descriptions ([#181](https://github.com/Omnidim/omnidim-mcp-server/issues/181)) ([48189ad](https://github.com/Omnidim/omnidim-mcp-server/commit/48189adc25177b907a52bfd3410446e83cecfafc))
+* refresh tools from the updated API spec (getIntegration, listPhoneNumbers include_whatsapp_only) ([#183](https://github.com/Omnidim/omnidim-mcp-server/issues/183)) ([5d565f3](https://github.com/Omnidim/omnidim-mcp-server/commit/5d565f32222045e151ba3801455f79f96afc9002))
+* rewrite the listing descriptions so they read like a person wrote them ([#179](https://github.com/Omnidim/omnidim-mcp-server/issues/179)) ([8ec0ee2](https://github.com/Omnidim/omnidim-mcp-server/commit/8ec0ee21f72f8d8349117751b070ea4f25576dc1))
+
 ## [0.31.1](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.31.0...v0.31.1) (2026-12-04)
 
 
