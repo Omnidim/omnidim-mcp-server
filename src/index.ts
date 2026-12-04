@@ -58,7 +58,13 @@ export const API_BASE_URL = "https://omnidim.io/api/v1";
 /**
  * MCP Server instance
  */
-const SERVER_INSTRUCTIONS = `OmniDimension is a voice AI platform. This server exposes tools for managing voice agents and call infrastructure.
+const SERVER_INSTRUCTIONS = `OmniDimension lets you make and take phone calls for the user. You can call a person or a business and report back, build voice agents that answer or place calls, call a list of contacts, send WhatsApp messages, and automate what happens after a call. When the user asks what you can do, answer with these outcomes, not tool names.
+
+Before the first call or anything else that spends money in a conversation, run getAccountBalance once. Tell the user their balance and about how many minutes of calls it buys. Phone calls also pay for the phone line, which depends on the country, so the real minutes are a little fewer. If it returns 403, the user has no billing access: say so and go on. New accounts start with a small free balance, enough for a few short test calls. To add more, send the user to https://omnidim.io/billing.
+
+Every call runs through a voice agent. If the user has none, build a simple one with the provision_agent playbook, then call. Offer to call the user's own phone first so they can hear it.
+
+The user needs no number and no KYC to start calling India or the US: an account with no numbers calls from OmniDimension's shared numbers. KYC applies only when the user buys or imports their own number in a country that requires it, such as India (+91): follow the numbers_kyc playbook then.
 
 Surfaces:
 - Agents: create, list, get, update, delete voice agents (transcriber, LLM, voice, post-call actions, transfer rules, dynamic-variable templating).

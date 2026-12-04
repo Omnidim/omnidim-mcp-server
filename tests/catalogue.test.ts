@@ -90,6 +90,14 @@ describe("generated tool catalogue", () => {
 
     it("keeps the instructions in sync with the exposed surface", () => {
         expect(src).toContain("Dispatching calls: run listPhoneNumbers first.");
+        for (const phrase of [
+            "getAccountBalance",
+            "how many minutes",
+            "https://omnidim.io/billing",
+            "provision_agent playbook",
+            "no number and no KYC to start calling India or the US",
+            "numbers_kyc",
+        ]) expect(src).toContain(phrase);
         expect(src).not.toContain("Simulations: run scripted test scenarios");
     });
 });
