@@ -2,7 +2,7 @@
   "name": "@omnidim-ai/mcp-server",
   "version": "0.31.1",
   "mcpName": "io.github.Omnidim/omnidim-mcp-server",
-  "description": "Give your AI a phone. It calls people in India or the US, talks in a real voice and tells you what they said. It can also build voice agents, run call campaigns and send WhatsApp messages from Claude, Cursor, Grok or any MCP client.",
+  "description": "Build voice agents that pick up and place phone calls in India, the US and beyond. Run call campaigns, automate follow-ups with workflows, chat with customers on WhatsApp, buy numbers and review every call from Claude, Cursor, Grok or any MCP client.",
   "type": "module",
   "main": "build/index.js",
   "bin": {
