@@ -315,6 +315,11 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "readOnlyHint": true,
     "openWorldHint": false
   },
+  "getIntegration": {
+    "title": "Get an integration",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  },
   "getMemoryCaller": {
     "title": "Get caller memory",
     "readOnlyHint": true,
