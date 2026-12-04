@@ -396,11 +396,33 @@ a custom API's headers and parameters) are never returned. They read
 is refused. Accounts that sign in with OAuth (Google Sheets, Slack, HubSpot,
 Salesforce, Zoho Bigin) are connected in the dashboard.
 
+Without parameters it returns every integration, oldest first, with all
+fields. To find one in a long list, filter by \`integration_type\` or
+\`name\`, pass \`order=newest\` to see the latest connected first, page with
+\`pageno\` and \`pagesize\`, and pass \`response_format=concise\` to get only
+\`id\`, \`name\`, \`integration_type\`, \`user_name\` and \`organization_id\`. Then
+read the one you picked with Get an integration.
+
 (Tags: Integrations)`,
-    inputSchema: {"type":"object","properties":{}},
+    inputSchema: {"type":"object","properties":{"integration_type":{"type":"string","description":"Only integrations of this type, such as `calendly`, `google_sheets` or `custom_api`."},"name":{"type":"string","description":"Only integrations whose name contains this text, in any case."},"order":{"type":"string","enum":["oldest","newest"],"default":"oldest","description":"`oldest` (the default) or `newest` first."},"pageno":{"type":"integer","minimum":1,"description":"Page number, from 1. Without `pageno` or `pagesize`, every match is returned."},"pagesize":{"type":"integer","minimum":1,"maximum":150,"description":"Rows per page, 1 to 150. 50 when only `pageno` is sent."},"response_format":{"type":"string","enum":["detailed","concise"],"default":"detailed","description":"`detailed` (the default) returns every field; `concise` returns only `id`, `name`, `integration_type`, `user_name` and `organization_id`."}}},
     method: "get",
     pathTemplate: "/integrations",
-    executionParameters: [],
+    executionParameters: [{"name":"integration_type","in":"query"},{"name":"name","in":"query"},{"name":"order","in":"query"},{"name":"pageno","in":"query"},{"name":"pagesize","in":"query"},{"name":"response_format","in":"query"}],
+    requestBodyContentType: undefined,
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Integrations"],
+    deprecated: false
+  }],
+  ["getIntegration", {
+    name: "getIntegration",
+    description: `Read one of your integrations by id, with all its fields. Stored
+credentials read \`********\`, as in List integrations.
+
+(Tags: Integrations)`,
+    inputSchema: {"type":"object","properties":{"integration_id":{"type":"number","description":"The integration's id, from List integrations."}},"required":["integration_id"]},
+    method: "get",
+    pathTemplate: "/integrations/{integration_id}",
+    executionParameters: [{"name":"integration_id","in":"path"}],
     requestBodyContentType: undefined,
     securityRequirements: [{"BearerAuth":[]}],
     tags: ["Integrations"],
@@ -1162,11 +1184,16 @@ Outside the window the campaign holds, then resumes the next day.
     description: `Retrieve the phone numbers on your account, whether you bought them
 from the OmniDimension number shop or imported your own.
 
+Each number has \`channels\`: \`voice\`, \`whatsapp\` or both. Numbers
+connected only for WhatsApp are left out unless you pass
+\`include_whatsapp_only=true\`. Ids are shared with List WhatsApp
+numbers: the same number has the same id in both lists.
+
 (Tags: Phone numbers)`,
-    inputSchema: {"type":"object","properties":{"pageno":{"type":"integer","minimum":1,"default":1,"description":"Page number for pagination."},"pagesize":{"type":"integer","minimum":1,"default":30,"maximum":150,"description":"Items per page (max 150)."}}},
+    inputSchema: {"type":"object","properties":{"pageno":{"type":"integer","minimum":1,"default":1,"description":"Page number for pagination."},"pagesize":{"type":"integer","minimum":1,"default":30,"maximum":150,"description":"Items per page (max 150)."},"include_whatsapp_only":{"type":"boolean","default":false,"description":"`true` also lists numbers connected only for WhatsApp. Default `false`."}}},
     method: "get",
     pathTemplate: "/phone_number/list",
-    executionParameters: [{"name":"pageno","in":"query"},{"name":"pagesize","in":"query"}],
+    executionParameters: [{"name":"pageno","in":"query"},{"name":"pagesize","in":"query"},{"name":"include_whatsapp_only","in":"query"}],
     requestBodyContentType: undefined,
     securityRequirements: [{"BearerAuth":[]}],
     tags: ["Phone numbers"],
