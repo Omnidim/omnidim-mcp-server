@@ -1,5 +1,7 @@
 # @omnidim-ai/mcp-server
 
+![Ask your agent and it runs the calls: a terminal that starts a call campaign, and one call from it](https://raw.githubusercontent.com/Omnidim/omnidim-mcp-server/main/assets/banner.png)
+
 [![npm version](https://img.shields.io/npm/v/@omnidim-ai/mcp-server)](https://www.npmjs.com/package/@omnidim-ai/mcp-server)
 [![npm downloads](https://img.shields.io/npm/dm/@omnidim-ai/mcp-server)](https://www.npmjs.com/package/@omnidim-ai/mcp-server)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
