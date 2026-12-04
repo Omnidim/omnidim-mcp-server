@@ -13,7 +13,13 @@ import { keepReadOnlyTools, readOnlyMode, toolAnnotations } from "./tool-annotat
 import { addShowWorkflow } from "./workflow-canvas.js";
 import { toolDescription, toolMeta } from "./tool-hints.js";
 import { addDocsTools, callDocsTool, isDocsTool } from "./docs-tools.js";
-import { addConnectTool, callConnectTool, isConnectTool } from "./connect-tool.js";
+import {
+  addConnectTool,
+  callConnectIntegrationTool,
+  callConnectTool,
+  isConnectIntegrationTool,
+  isConnectTool,
+} from "./connect-tool.js";
 import { flatInputSchema, nestBodyArgs } from "./flat-args.js";
 import { foldMergedTools, isMergedTool, pickMergedAction, unknownToolMessage } from "./merged-tools.js";
 import { notifyUpdates } from "./update-notifier.js";
@@ -2602,6 +2608,7 @@ server.setRequestHandler("tools/call", async (request: CallToolRequest): Promise
   if (isDocsTool(toolName)) return await callDocsTool(toolName, toolArgs ?? {});
   if (isGuideTool(toolName)) return callGuideTool(toolArgs ?? {});
   if (isConnectTool(toolName)) return callConnectTool(toolArgs ?? {});
+  if (isConnectIntegrationTool(toolName)) return callConnectIntegrationTool(toolArgs ?? {});
   if (isMergedTool(toolDefinition)) {
     const picked = pickMergedAction(toolDefinition, toolArgs ?? {});
     if ("error" in picked) return { isError: true, content: [{ type: "text", text: `Error: ${picked.error}` }] };
