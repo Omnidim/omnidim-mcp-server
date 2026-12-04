@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Omnidim/omnidim-mcp-server",
   "title": "OmniDimension",
-  "description": "Give your AI a phone. It calls people in India or the US, talks in a real voice and reports back.",
+  "description": "Build voice agents that pick up and place calls, run call campaigns, workflows and WhatsApp chats.",
   "status": "active",
   "repository": {
     "url": "https://github.com/Omnidim/omnidim-mcp-server",
