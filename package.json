@@ -2,7 +2,7 @@
   "name": "@omnidim-ai/mcp-server",
   "version": "0.31.1",
   "mcpName": "io.github.Omnidim/omnidim-mcp-server",
-  "description": "Official MCP server for OmniDimension. Build and deploy voice AI agents, make calls, and run call campaigns, workflows and WhatsApp from any MCP client.",
+  "description": "Give your AI a phone. It calls people in India or the US, talks in a real voice and tells you what they said. It can also build voice agents, run call campaigns and send WhatsApp messages from Claude, Cursor, Grok or any MCP client.",
   "type": "module",
   "main": "build/index.js",
   "bin": {
