@@ -443,6 +443,11 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "readOnlyHint": true,
     "openWorldHint": false
   },
+  "listCalendlyEventTypes": {
+    "title": "List Calendly event types",
+    "readOnlyHint": true,
+    "openWorldHint": false
+  },
   "listCallLogs": {
     "title": "List call logs",
     "readOnlyHint": true,
@@ -753,6 +758,12 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
   },
   "updateBulkCallReportVariables": {
     "title": "Set report variables",
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "openWorldHint": false
+  },
+  "updateCalendlyIntegration": {
+    "title": "Update Calendly integration",
     "readOnlyHint": false,
     "destructiveHint": false,
     "openWorldHint": false
