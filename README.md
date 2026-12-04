@@ -35,6 +35,7 @@ codex mcp add omnidim --url https://mcp.omnidim.io/mcp
 | Cursor | The button above, or the [Cursor guide](https://docs.omnidim.io/docs/mcp/connect/cursor) |
 | VS Code | The button above, or the [VS Code guide](https://docs.omnidim.io/docs/mcp/connect/vscode) |
 | Windsurf | [Windsurf guide](https://docs.omnidim.io/docs/mcp/connect/windsurf) |
+| Cline | Add the server with `"type": "streamableHttp"`, then click **Authenticate** in the MCP Servers panel. [Steps](llms-install.md) |
 | Any other MCP client | Add `https://mcp.omnidim.io/mcp` as a remote server |
 
 ## Try these prompts
