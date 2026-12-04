@@ -6,7 +6,7 @@ These steps are for an AI agent, such as Cline, that sets up OmniDimension for i
 
 The hosted server needs no API key and nothing to install. The user signs in with their OmniDimension account in the browser.
 
-1. Add this entry to the MCP settings file. In Cline, that file is `cline_mcp_settings.json`.
+1. Add this entry to the MCP settings file. In Cline, that file is `cline_mcp_settings.json`. The Cline CLI reads it from `~/.cline/data/settings/cline_mcp_settings.json`. If the file already has servers, add `omnidim` next to them.
 
    ```json
    {
