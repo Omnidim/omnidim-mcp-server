@@ -18,7 +18,7 @@ body:
     id: client
     attributes:
       label: MCP client
-      placeholder: Claude Desktop / Cursor / Windsurf / Claude Code / MCP Inspector
+      placeholder: Claude Desktop / Grok Build / Windsurf / Claude Code / MCP Inspector
     validations:
       required: true
   - type: textarea

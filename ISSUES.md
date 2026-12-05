@@ -14,7 +14,7 @@ It reports your package/Node/OS versions, which MCP clients are detected, whethe
 
 Then add:
 
-- Your MCP client (Claude Code, Claude Desktop, Cursor, Windsurf, MCP Inspector, etc.)
+- Your MCP client (Claude Code, Claude Desktop, Grok Build, Windsurf, MCP Inspector, etc.)
 - Steps to reproduce
 - What you expected vs. what happened
 

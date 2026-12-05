@@ -189,7 +189,7 @@ export function buildTargets(env: HostEnv = currentHostEnv()): ClientTarget[] {
 
     const cursorDir = join(env.home, ".cursor");
     targets.push({
-        name: "Cursor",
+        name: "Grok Build",
         id: "cursor",
         detect: () => existsSync(cursorDir),
         install: (key) => upsertConfig(join(cursorDir, "mcp.json"), "mcpServers", mcpServersEntry(key)),
