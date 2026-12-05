@@ -13,13 +13,7 @@ import { keepReadOnlyTools, readOnlyMode, toolAnnotations } from "./tool-annotat
 import { addShowWorkflow } from "./workflow-canvas.js";
 import { toolDescription, toolMeta } from "./tool-hints.js";
 import { addDocsTools, callDocsTool, isDocsTool } from "./docs-tools.js";
-import {
-  addConnectTool,
-  callConnectIntegrationTool,
-  callConnectTool,
-  isConnectIntegrationTool,
-  isConnectTool,
-} from "./connect-tool.js";
+import { addConnectTool, callConnectTool, isConnectTool } from "./connect-tool.js";
 import { flatInputSchema, nestBodyArgs } from "./flat-args.js";
 import { foldMergedTools, isMergedTool, pickMergedAction, unknownToolMessage } from "./merged-tools.js";
 import { notifyUpdates } from "./update-notifier.js";
@@ -430,6 +424,39 @@ credentials read \`********\`, as in List integrations.
     pathTemplate: "/integrations/{integration_id}",
     executionParameters: [{"name":"integration_id","in":"path"}],
     requestBodyContentType: undefined,
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Integrations"],
+    deprecated: false
+  }],
+  ["listCalendlyEventTypes", {
+    name: "listCalendlyEventTypes",
+    description: `The active event types of a Calendly integration's account, read live from
+Calendly: name, length, booking link and the questions Calendly asks the
+invitee. \`current_event_type_uri\` is the one the agent books today. To book
+another, pass its \`uri\` to Update Calendly integration.
+
+(Tags: Integrations)`,
+    inputSchema: {"type":"object","properties":{"integration_id":{"type":"number","description":"The Calendly integration's id, from List integrations."}},"required":["integration_id"]},
+    method: "get",
+    pathTemplate: "/integrations/{integration_id}/calendly-event-types",
+    executionParameters: [{"name":"integration_id","in":"path"}],
+    requestBodyContentType: undefined,
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Integrations"],
+    deprecated: false
+  }],
+  ["updateCalendlyIntegration", {
+    name: "updateCalendlyIntegration",
+    description: `Choose which Calendly event type the agent books, by its \`uri\` from List
+Calendly event types. Only the person who connected the integration can
+change it.
+
+(Tags: Integrations)`,
+    inputSchema: {"type":"object","properties":{"integration_id":{"type":"number","description":"The Calendly integration's id, from List integrations."},"requestBody":{"type":"object","required":["event_type_uri"],"properties":{"event_type_uri":{"type":"string","description":"One of the account's active event types, from List Calendly event types."}},"description":"The JSON request body."}},"required":["integration_id","requestBody"]},
+    method: "patch",
+    pathTemplate: "/integrations/calendly/{integration_id}",
+    executionParameters: [{"name":"integration_id","in":"path"}],
+    requestBodyContentType: "application/json",
     securityRequirements: [{"BearerAuth":[]}],
     tags: ["Integrations"],
     deprecated: false
@@ -2608,7 +2635,6 @@ server.setRequestHandler("tools/call", async (request: CallToolRequest): Promise
   if (isDocsTool(toolName)) return await callDocsTool(toolName, toolArgs ?? {});
   if (isGuideTool(toolName)) return callGuideTool(toolArgs ?? {});
   if (isConnectTool(toolName)) return callConnectTool(toolArgs ?? {});
-  if (isConnectIntegrationTool(toolName)) return callConnectIntegrationTool(toolArgs ?? {});
   if (isMergedTool(toolDefinition)) {
     const picked = pickMergedAction(toolDefinition, toolArgs ?? {});
     if ("error" in picked) return { isError: true, content: [{ type: "text", text: `Error: ${picked.error}` }] };
