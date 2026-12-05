@@ -63,7 +63,7 @@ export function printInteractiveHelp(version: string): void {
         `  ${bold("Claude Code")}`,
         `    claude mcp add omnidim -e OMNIDIM_API_KEY=... -- npx -y ${PACKAGE_NAME}`,
         "",
-        `  ${bold("Claude Desktop · Cursor · Windsurf")}`,
+        `  ${bold("Claude Desktop · Grok Build · Windsurf")}`,
         '      "omnidim": {',
         '        "command": "npx",',
         `        "args": ["-y", "${PACKAGE_NAME}"],`,

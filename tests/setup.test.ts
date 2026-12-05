@@ -43,6 +43,6 @@ describe("binary entrypoint", () => {
         const out = (result.stdout ?? "") + (result.stderr ?? "");
         expect(out).toContain("OmniDimension");
         expect(out).toContain("MCP server setup");
-        expect(out).not.toContain("Claude Desktop · Cursor · Windsurf");
+        expect(out).not.toContain("Claude Desktop · Grok Build · Windsurf");
     }, 15000);
 });

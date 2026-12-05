@@ -7,11 +7,11 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 [![OmniDimension MCP server on Glama](https://glama.ai/mcp/servers/Omnidim/omnidim-mcp-server/badges/score.svg)](https://glama.ai/mcp/servers/Omnidim/omnidim-mcp-server)
 
-The [Model Context Protocol](https://modelcontextprotocol.io) server for [OmniDimension](https://omnidim.io). Connect Claude, ChatGPT, Cursor, VS Code or any MCP client to build and deploy voice AI agents, make calls, and run call campaigns, workflows and WhatsApp in your account.
+The [Model Context Protocol](https://modelcontextprotocol.io) server for [OmniDimension](https://omnidim.io). Connect Claude, ChatGPT, Grok Build, VS Code or any MCP client to build and deploy voice AI agents, make calls, and run call campaigns, workflows and WhatsApp in your account.
 
 ## Connect the hosted server
 
-[![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=omnidim&config=eyJ1cmwiOiJodHRwczovL21jcC5vbW5pZGltLmlvL21jcCJ9)
+[![Install in Grok Build](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=omnidim&config=eyJ1cmwiOiJodHRwczovL21jcC5vbW5pZGltLmlvL21jcCJ9)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_omnidim-0098FF?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=omnidim&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.omnidim.io%2Fmcp%22%7D)
 
 The hosted server lives at `https://mcp.omnidim.io/mcp`. You sign in with your OmniDimension account in the browser, so you need no API key.
@@ -34,7 +34,7 @@ codex mcp add omnidim --url https://mcp.omnidim.io/mcp
 | ChatGPT | Add `https://mcp.omnidim.io/mcp` as a custom connector. [MCP overview](https://docs.omnidim.io/docs/mcp) |
 | Claude Code | Run the command above, then `/mcp` to sign in. [Claude Code guide](https://docs.omnidim.io/docs/mcp/connect/claude-code) |
 | Codex | Run the command above, then `codex mcp login omnidim`. [Codex guide](https://docs.omnidim.io/docs/mcp/connect/codex) |
-| Cursor | The button above, or the [Cursor guide](https://docs.omnidim.io/docs/mcp/connect/cursor) |
+| Grok Build (formerly Cursor) | The button above, or the [Grok Build guide](https://docs.omnidim.io/docs/mcp/connect/grok-build) |
 | VS Code | The button above, or the [VS Code guide](https://docs.omnidim.io/docs/mcp/connect/vscode) |
 | Windsurf | [Windsurf guide](https://docs.omnidim.io/docs/mcp/connect/windsurf) |
 | Cline | Add the server with `"type": "streamableHttp"`, then click **Authenticate** in the MCP Servers panel. [Steps](llms-install.md) |
@@ -61,7 +61,7 @@ Use the local stdio server for headless or CI use, or for clients without remote
 npx -y @omnidim-ai/mcp-server setup
 ```
 
-Reuses a saved API key from `~/.config/omnidim/credentials` if one exists, otherwise prompts for a new one and validates it. Then installs the server in any detected MCP client (Claude Code, Claude Desktop, Cursor, Windsurf). Get an API key at [omnidim.io/api-management](https://omnidim.io/api-management).
+Reuses a saved API key from `~/.config/omnidim/credentials` if one exists, otherwise prompts for a new one and validates it. Then installs the server in any detected MCP client (Claude Code, Claude Desktop, Grok Build, Windsurf). Get an API key at [omnidim.io/api-management](https://omnidim.io/api-management).
 
 ### Manual install
 
@@ -71,7 +71,7 @@ Reuses a saved API key from `~/.config/omnidim/credentials` if one exists, other
 claude mcp add omnidim -- npx -y @omnidim-ai/mcp-server
 ```
 
-#### Claude Desktop, Cursor, Windsurf
+#### Claude Desktop, Grok Build, Windsurf
 
 Add this block to your MCP client config:
 

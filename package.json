@@ -40,6 +40,7 @@
     "voice-agent",
     "claude",
     "cursor",
+    "grok-build",
     "anthropic"
   ],
   "homepage": "https://omnidim.io",
