@@ -1,6 +1,6 @@
 {
   "name": "@omnidim-ai/mcp-server",
-  "version": "0.34.0",
+  "version": "0.35.0",
   "mcpName": "io.github.Omnidim/omnidim-mcp-server",
   "description": "Build voice agents that pick up and place phone calls in India, the US and beyond. Run call campaigns, automate follow-ups with workflows, chat with customers on WhatsApp, buy numbers and review every call from Claude, Codex, Grok or any AI agent.",
   "type": "module",
