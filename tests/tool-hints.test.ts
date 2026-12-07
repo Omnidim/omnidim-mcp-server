@@ -6,9 +6,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { ALWAYS_LOADED, CALLER_TEXT_NOTE, CALLER_TEXT_TOOLS } from "../src/tool-hints.js";
 
 const BINARY = resolve(__dirname, "..", "build", "index.js");
-const TOOL_LIST_BUDGET_CHARS = 180_000;
+const TOOL_LIST_BUDGET_CHARS = 185_000;
 
-type ListedTool = { name: string; description: string; _meta?: Record<string, unknown> };
+type ListedTool = { name: string; description: string; annotations?: Record<string, unknown>; _meta?: Record<string, unknown> };
 
 function servedTools(env: Record<string, string> = {}): Promise<ListedTool[]> {
     return new Promise((done, fail) => {
@@ -64,6 +64,18 @@ describe("tool hints in the served tools/list", () => {
     it("keeps the canvas link on showWorkflow", () => {
         const show = tools.find((t) => t.name === "showWorkflow");
         expect(show?._meta?.ui).toBeDefined();
+    });
+
+    it("declares all four hints on every served tool", () => {
+        const incomplete = tools
+            .filter((t) => {
+                const a = t.annotations ?? {};
+                return [a.readOnlyHint, a.destructiveHint, a.idempotentHint, a.openWorldHint].some(
+                    (hint) => typeof hint !== "boolean",
+                );
+            })
+            .map((t) => t.name);
+        expect(incomplete).toEqual([]);
     });
 
     it("keeps the full tool list inside its budget", () => {

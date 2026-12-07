@@ -40,15 +40,15 @@ describe("x-mcp marks", () => {
   it.each([
     [
       { title: "List things", effect: "read" },
-      { title: "List things", readOnlyHint: true, openWorldHint: false },
+      { title: "List things", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     ],
     [
       { title: "Save thing", effect: "write" },
-      { title: "Save thing", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+      { title: "Save thing", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     ],
     [
       { title: "Call someone", effect: "destructive", "open-world": true },
-      { title: "Call someone", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+      { title: "Call someone", readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
     ],
   ])("maps %j to hints", (block, expected) => {
     expect(annotationsFor(block)).toEqual(expected);
@@ -121,6 +121,7 @@ describe("x-mcp merge", () => {
             title: "Turn workflow on or off",
             readOnlyHint: false,
             destructiveHint: true,
+            idempotentHint: false,
             openWorldHint: true,
         });
     });

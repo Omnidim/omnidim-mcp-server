@@ -58,7 +58,6 @@ const READ_GUIDE_TOOL = {
         properties: { name: { type: "string", enum: GUIDE_NAMES, description: "A playbook name or a guide URI." } },
         required: ["name"],
     },
-    annotations: { readOnlyHint: true },
 };
 
 export const READ_GUIDE_INSTRUCTION =

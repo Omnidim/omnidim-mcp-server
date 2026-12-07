@@ -4,16 +4,17 @@ export interface ToolAnnotations {
   title?: string;
   readOnlyHint?: boolean;
   destructiveHint?: boolean;
+  idempotentHint?: boolean;
   openWorldHint?: boolean;
 }
 
 const HAND_MARKS: Record<string, ToolAnnotations> = {
-  showWorkflow: { title: "Show workflow canvas", readOnlyHint: true, openWorldHint: false },
-  searchDocs: { title: "Search the docs", readOnlyHint: true, openWorldHint: false },
-  readDoc: { title: "Read a docs page", readOnlyHint: true, openWorldHint: false },
-  readGuide: { title: "Read a playbook or guide", readOnlyHint: true, openWorldHint: false },
-  connectPhoneNumber: { title: "Connect your own number", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
-  connectIntegration: { title: "Connect an app that needs sign-in", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  showWorkflow: { title: "Show workflow canvas", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  searchDocs: { title: "Search the docs", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  readDoc: { title: "Read a docs page", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  readGuide: { title: "Read a playbook or guide", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  connectPhoneNumber: { title: "Connect your own number", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  connectIntegration: { title: "Connect an app that needs sign-in", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
 };
 
 export function toolAnnotations(def: { name: string; method: string }): ToolAnnotations {
