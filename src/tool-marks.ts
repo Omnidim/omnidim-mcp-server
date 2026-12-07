@@ -6,819 +6,1029 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "title": "Turn workflow on",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "addBulkCallContact": {
     "title": "Add contact to campaign",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "addBulkCallContacts": {
     "title": "Add contacts to campaign in bulk",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "addBulkCallNumber": {
     "title": "Add number to rotation pool",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "addPostCallAction": {
     "title": "Add a post-call action",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "addWhatsappCampaignContacts": {
     "title": "Add contacts to WhatsApp campaign",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "addWhatsappOptOut": {
     "title": "Add WhatsApp opt-out",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "agentIntegrationActions": {
     "title": "Attach, detach or edit integration",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "agentKnowledgeBaseActions": {
     "title": "Attach or detach knowledge base files",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "agentVersionActions": {
     "title": "Publish, restore or manage agent versions",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "attachAgentIntegration": {
     "title": "Attach integration to agent",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "attachKnowledgeBaseFiles": {
     "title": "Attach knowledge base files",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "attachPhoneNumber": {
     "title": "Attach phone number",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "blockWhatsappContacts": {
     "title": "Block WhatsApp contacts",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "bulkCallActions": {
     "title": "Control bulk campaign",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "cancelBulkCall": {
     "title": "Cancel bulk campaign",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "cancelBulkCallRetries": {
     "title": "Cancel scheduled retries",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "cancelWhatsappCampaign": {
     "title": "Cancel WhatsApp campaign",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "cancelWorkflowExecutions": {
     "title": "Cancel workflow runs",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "createAgent": {
     "title": "Create agent",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "createAgentDemoLink": {
     "title": "Create agent demo link",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "createAgentVersion": {
     "title": "Save agent version",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "createBulkCall": {
     "title": "Create bulk campaign",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "createChatSession": {
     "title": "Start a chat with an agent",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "createCustomApiIntegration": {
     "title": "Create custom API integration",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "createSession": {
     "title": "Create voice session",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "createWhatsappCampaign": {
     "title": "Create WhatsApp campaign",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "createWhatsappTemplate": {
     "title": "Create WhatsApp template",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "createWorkflow": {
     "title": "Create workflow",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "deactivateWorkflow": {
     "title": "Turn workflow off",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "deleteAgent": {
     "title": "Delete agent",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "deleteAgentVersion": {
     "title": "Delete agent version",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "deleteClonedVoice": {
     "title": "Delete cloned voice",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "deleteKnowledgeBaseFile": {
     "title": "Delete knowledge base file",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "deletePostCallAction": {
     "title": "Delete a post-call action",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "deleteWhatsappTemplate": {
     "title": "Delete WhatsApp template",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "deleteWorkflow": {
     "title": "Delete workflow",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "detachAgentIntegration": {
     "title": "Detach integration from agent",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "detachKnowledgeBaseFiles": {
     "title": "Detach knowledge base files",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "detachPhoneNumber": {
     "title": "Detach phone number",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "diffAgentVersion": {
     "title": "Diff agent version",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "dispatchCall": {
     "title": "Dispatch call",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "editWorkflow": {
     "title": "Edit workflow draft",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "endChatSession": {
     "title": "End a chat",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "fetchBulkCalls": {
     "title": "List bulk campaigns",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getAccountBalance": {
     "title": "Get account balance",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getAgent": {
     "title": "Get agent",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getBalanceHistory": {
     "title": "Get balance history",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getBulkCall": {
     "title": "Get bulk campaign",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getBulkCallLiveStatus": {
     "title": "Get campaign live status",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getCallEvents": {
     "title": "Get call events",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getCallLog": {
     "title": "Get call log",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getChatSession": {
     "title": "Get a chat's record",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getClonedVoice": {
     "title": "Get cloned voice",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getIntegration": {
     "title": "Get an integration",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getMemoryCaller": {
     "title": "Get caller memory",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getPlanAndAddons": {
     "title": "Get plan and add-ons",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getReferrals": {
     "title": "Get referrals",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getSupportCase": {
     "title": "Get support case",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getVoice": {
     "title": "Get voice",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getWhatsappCalling": {
     "title": "Get WhatsApp calling setting",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getWhatsappCampaign": {
     "title": "Get WhatsApp campaign",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getWhatsappConversation": {
     "title": "Get WhatsApp conversation",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getWhatsappMessage": {
     "title": "Get WhatsApp message",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getWhatsappNumber": {
     "title": "Get WhatsApp number",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getWhatsappNumberInsights": {
     "title": "Get WhatsApp number insights",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getWhatsappNumberSettings": {
     "title": "Get WhatsApp number settings",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getWorkflow": {
     "title": "Get workflow",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getWorkflowExecution": {
     "title": "Get workflow run",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "getWorkflowNodeType": {
     "title": "Get workflow node type",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "handBackWhatsappConversation": {
     "title": "Hand WhatsApp conversation back to agent",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "launchWhatsappCampaign": {
     "title": "Launch WhatsApp campaign",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "liftWhatsappOptOut": {
     "title": "Lift WhatsApp opt-out",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "listAgentIntegrations": {
     "title": "List agent integrations",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listAgents": {
     "title": "List agents",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listAgentVersions": {
     "title": "List agent versions",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listAllProviders": {
     "title": "List all providers",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listBulkCallLines": {
     "title": "List campaign call results",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listBulkCallNumbers": {
     "title": "List campaign rotation pool",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listCalendlyEventTypes": {
     "title": "List Calendly event types",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listCallLogs": {
     "title": "List call logs",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listClonedVoices": {
     "title": "List cloned voices",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listIntegrations": {
     "title": "List integrations",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listKnowledgeBaseFiles": {
     "title": "List knowledge base files",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listLLMProviders": {
     "title": "List LLM providers",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listMemoryCallers": {
     "title": "List remembered callers",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listPayments": {
     "title": "List payments",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listPhoneNumbers": {
     "title": "List phone numbers",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listPostCallActions": {
     "title": "List post-call actions",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listProviders": {
     "title": "List providers",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listReleasedPhoneNumbers": {
     "title": "List released phone numbers",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listSTTProviders": {
     "title": "List speech-to-text providers",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listSupportCases": {
     "title": "List support cases",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listTTSProviders": {
     "title": "List text-to-speech providers",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listVoices": {
     "title": "List voices",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listWhatsappBlockedContacts": {
     "title": "List blocked WhatsApp contacts",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listWhatsappCampaignContacts": {
     "title": "List WhatsApp campaign contacts",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listWhatsappCampaigns": {
     "title": "List WhatsApp campaigns",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listWhatsappConversations": {
     "title": "List WhatsApp conversations",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listWhatsappMessages": {
     "title": "List WhatsApp messages",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listWhatsappNumbers": {
     "title": "List WhatsApp numbers",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listWhatsappOptOuts": {
     "title": "List WhatsApp opt-outs",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listWhatsappTemplates": {
     "title": "List WhatsApp templates",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listWorkflowExecutions": {
     "title": "List workflow runs",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listWorkflowFieldOptions": {
     "title": "List choices for a workflow field",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listWorkflowNodeTypes": {
     "title": "List workflow node types",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "listWorkflows": {
     "title": "List workflows",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "pauseWhatsappCampaign": {
     "title": "Pause WhatsApp campaign",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "phoneNumberAgentActions": {
     "title": "Attach or detach phone number",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "publishAgent": {
     "title": "Publish agent",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "publishAgentVersion": {
     "title": "Publish agent version",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "publishWorkflow": {
     "title": "Publish workflow",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "purchasePhoneNumber": {
     "title": "Buy phone number",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "regenerateClonedVoiceSample": {
     "title": "Regenerate cloned voice sample",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "releasePhoneNumber": {
     "title": "Release phone number",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "renameAgentVersion": {
     "title": "Rename agent version",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "restoreAgentVersion": {
     "title": "Restore agent version",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "resumeWhatsappCampaign": {
     "title": "Resume WhatsApp campaign",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "retryBulkCall": {
     "title": "Retry unconnected contacts",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "searchPhoneNumbers": {
     "title": "Search available phone numbers",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "sendChatMessage": {
     "title": "Send a message in a chat",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "sendWhatsappMessage": {
     "title": "Send WhatsApp message",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "setBulkCallConcurrency": {
     "title": "Set campaign concurrency",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "setBulkCallDailyTimeControl": {
     "title": "Set campaign calling hours",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "setBulkCallNumberActive": {
     "title": "Pause or resume pool number",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "setBulkCallRotation": {
     "title": "Set campaign number rotation",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "setPhoneNumberAutoRenew": {
     "title": "Set phone number auto-renew",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "setWhatsappCalling": {
     "title": "Turn WhatsApp calling on or off",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "startBulkCall": {
     "title": "Start draft campaign",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "syncWhatsappTemplates": {
     "title": "Sync WhatsApp templates",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "takeOverWhatsappConversation": {
     "title": "Take over WhatsApp conversation",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "testWorkflow": {
     "title": "Test workflow (runs for real)",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "unblockWhatsappContacts": {
     "title": "Unblock WhatsApp contacts",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "unpublishAgent": {
     "title": "Unpublish agent",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "updateAgent": {
     "title": "Update agent",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "updateBulkCallAutoRetry": {
     "title": "Change auto retry",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "updateBulkCallReportVariables": {
     "title": "Set report variables",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "updateCalendlyIntegration": {
     "title": "Update Calendly integration",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "updateClonedVoice": {
     "title": "Update cloned voice",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "updateCustomApiIntegration": {
     "title": "Edit custom API integration",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "updatePostCallAction": {
     "title": "Update a post-call action",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "updateWhatsappNumberSettings": {
     "title": "Update WhatsApp number settings",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "uploadKnowledgeBaseFile": {
     "title": "Upload knowledge base file",
     "readOnlyHint": false,
     "destructiveHint": false,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "validateWorkflow": {
     "title": "Validate workflow",
     "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
     "openWorldHint": false
   },
   "whatsappCampaignActions": {
     "title": "Control WhatsApp campaign",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   },
   "whatsappConversationActions": {
     "title": "Take over or hand back WhatsApp conversation",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": false
   },
   "whatsappNumberActions": {
     "title": "Change WhatsApp number settings",
     "readOnlyHint": false,
     "destructiveHint": true,
+    "idempotentHint": false,
     "openWorldHint": true
   }
 };

@@ -89,12 +89,19 @@ export function mergePlan(groups, merged) {
 
 export function annotationsFor(marks) {
   if (marks.effect === 'read') {
-    return { title: marks.title, readOnlyHint: true, openWorldHint: false };
+    return {
+      title: marks.title,
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    };
   }
   return {
     title: marks.title,
     readOnlyHint: false,
     destructiveHint: marks.effect === 'destructive',
+    idempotentHint: false,
     openWorldHint: Boolean(marks['open-world']),
   };
 }

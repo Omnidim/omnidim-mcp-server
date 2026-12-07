@@ -10,7 +10,8 @@ describe("toolAnnotations", () => {
         const a = toolAnnotations({ name: "listAgents", method: "get" });
         expect(a.readOnlyHint).toBe(true);
         expect(a.openWorldHint).toBe(false);
-        expect(a.destructiveHint).toBeUndefined();
+        expect(a.destructiveHint).toBe(false);
+        expect(a.idempotentHint).toBe(true);
         expect(a.title).toBe("List agents");
     });
 
