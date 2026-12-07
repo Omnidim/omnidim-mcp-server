@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.35.0](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.34.0...v0.35.0) (2026-12-07)
+
+
+### Added
+
+* give every tool all four MCP hints ([#194](https://github.com/Omnidim/omnidim-mcp-server/issues/194)) ([53df43c](https://github.com/Omnidim/omnidim-mcp-server/commit/53df43c724196233d7b1119e703b4f3f199d013b))
+
+
+### Fixed
+
+* call Cursor by its new name, Grok Build, in setup ([#192](https://github.com/Omnidim/omnidim-mcp-server/issues/192)) ([873be1a](https://github.com/Omnidim/omnidim-mcp-server/commit/873be1ac3da0279c3d808fb7e4ea4cd9adf94c36))
+
 ## [0.34.0](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.33.0...v0.34.0) (2026-12-05)
 
 
