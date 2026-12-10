@@ -181,7 +181,7 @@ describe("placeholderAt", () => {
 
     it("finds a marker inside JSON text, and a placeholder with an escaped bracket", () => {
         expect(placeholderAt({ b: JSON.stringify({ body: "hello...[truncated 23 chars]" }) })).toBe("/b/body");
-        const escaped = JSON.stringify({ body: '[left out: 80,000 chars. Read it with readPart, part "/context"]' }).replace("[", "\\u005b");
+        const escaped = JSON.stringify({ body: '[left out: 80,000 chars. Read it with readPart, part "/context"]' }).replaceAll("[", "\\u005b");
         expect(placeholderAt({ b: escaped })).toBe("/b/body");
     });
 
