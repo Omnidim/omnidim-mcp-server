@@ -1542,10 +1542,8 @@ The response always describes the organization the API key belongs to. There
 is no parameter for another account. Resellers read a client's figures
 through the Reseller endpoints.
 
-A balance at or below zero does not always stop calls. An organization on
-usage-based billing (\`plan.is_usage_based\`) keeps placing calls and is
-metered to its payment method. Check that flag before treating zero as a
-stop condition.
+Calls stop when the balance reaches zero. Turn on auto-recharge in the
+dashboard to top up before that happens.
 
 The API key's user needs Billing access in your organization. If you get a
 \`403\`, an administrator can grant it when Billing is enabled for your
