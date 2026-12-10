@@ -118,6 +118,10 @@ describe("readPart", () => {
         expect(reply.text).toContain("context_breakdown");
     });
 
+    it("keeps an entry with a huge key within the limit", () => {
+        expect(readPart({ vars: { ["k".repeat(13_000)]: "v".repeat(13_000) } }, "/vars", 0).text.length).toBeLessThanOrEqual(MAX_REPLY_CHARS);
+    });
+
     it("refuses an offset past the end", () => {
         expect(readPart({ context: "short" }, "/context", 99).isError).toBe(true);
     });
@@ -173,6 +177,12 @@ describe("placeholderAt", () => {
         const body = '[left out: 80,000 chars. Read it with readPart, part "/context"]';
         expect(placeholderAt({ b: JSON.stringify(JSON.stringify({ k: body })) })).toBe("/b");
         expect(placeholderAt({ b: "Greet the caller...[truncated 2044 chars]\n" })).toBe("/b");
+    });
+
+    it("finds a marker inside JSON text, and a placeholder with an escaped bracket", () => {
+        expect(placeholderAt({ b: JSON.stringify({ body: "hello...[truncated 23 chars]" }) })).toBe("/b/body");
+        const escaped = JSON.stringify({ body: '[left out: 80,000 chars. Read it with readPart, part "/context"]' }).replace("[", "\\u005b");
+        expect(placeholderAt({ b: escaped })).toBe("/b/body");
     });
 
     it("finds a placeholder inside JSON-encoded text", () => {

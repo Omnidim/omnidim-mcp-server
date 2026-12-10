@@ -110,7 +110,7 @@ describe("readPart and the guard, more cases", () => {
 
     it("refuses a merged action that changes data, and sends nothing", async () => {
         const { replies, sent } = await withServer([
-            ["readPart", { tool: "agentVersionActions", arguments: { action: "delete", agent_id: 1, version_id: 2 }, part: "" }],
+            ["readPart", { tool: "agentVersionActions", arguments: { action: "delete", agent_id: 1, version_number: 2 }, part: "" }],
         ]);
         expect(replies[0].isError).toBe(true);
         expect(sent).toEqual([]);

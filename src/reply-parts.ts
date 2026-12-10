@@ -113,8 +113,22 @@ export function fold(
     return text.length <= budget ? text : null;
 }
 
+function decoded(text: string): unknown {
+    if (!/^\s*[[{"]/.test(text)) return undefined;
+    try {
+        return JSON.parse(text) as unknown;
+    } catch (error) {
+        if (error instanceof SyntaxError) return undefined;
+        throw error;
+    }
+}
+
 export function placeholderAt(value: unknown, ptr = ""): string | null {
-    if (typeof value === "string") return PLACEHOLDER_RE.test(value) ? ptr : null;
+    if (typeof value === "string") {
+        if (PLACEHOLDER_RE.test(value)) return ptr;
+        const inner = decoded(value);
+        return inner === undefined ? null : placeholderAt(inner, ptr);
+    }
     for (const [key, child] of children(value)) {
         const hit = placeholderAt(child, pointer(ptr, key));
         if (hit !== null) return hit;
@@ -190,7 +204,11 @@ function entryRange(part: string, value: Container, offset: number): string {
     const folded = isContainer(item)
         ? fold(item, (work) => partReply(part, shaped(value, [[key, work]]), extra), { base: itemPtr })
         : null;
-    return folded ?? partReply(part, shaped(value, [[key, placeholder(item, itemPtr)]]), extra);
+    if (folded !== null) return folded;
+    const marked = partReply(part, shaped(value, [[key, placeholder(item, itemPtr)]]), extra);
+    if (marked.length <= MAX_REPLY_CHARS) return marked;
+    const tooLong = `Entry ${offset} has a key of ${String(key).length.toLocaleString("en-US")} chars, too long to show.`;
+    return partReply(part, shaped(value, []), { ...extra, _note: tooLong });
 }
 
 export type PartResult = { text: string; isError: boolean };
