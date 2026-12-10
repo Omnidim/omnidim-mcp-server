@@ -123,6 +123,20 @@ describe("readPart", () => {
     });
 });
 
+describe("every shortened reply", () => {
+    it("fits in 25,000 chars with its status line and note", () => {
+        const status = "API Response (Status: 200):\n".length;
+        for (let size = 100; size < 3000; size += 7) {
+            const rows = { items: Array.from({ length: 40 }, (_, i) => ({ id: i, t: "x".repeat(size) })) };
+            const calls = { records: Array.from({ length: 3 }, (_, i) => ({ id: i, t: "y".repeat(size * 3), interactions: ["z".repeat(size * 20)] })) };
+            for (const data of [rows, calls]) {
+                const reply = trimLargeResponse(data, "listX");
+                expect(status + reply.text.length + (reply.note ? reply.note.length + 2 : 0)).toBeLessThanOrEqual(MAX_REPLY_CHARS);
+            }
+        }
+    });
+});
+
 describe("the turn-detail hint", () => {
     it.each([
         [{ records: [{ id: 1, interactions: ["t".repeat(30_000)] }] }, "/records/<row>/interactions"],
@@ -153,6 +167,12 @@ describe("placeholderAt", () => {
     it("passes text that only mentions truncation", () => {
         expect(placeholderAt({ context: "If the line was [truncated], say sorry. Never leave anything out." })).toBeNull();
         expect(placeholderAt({ context: "Old notes said ...[truncated 5 chars] in the docs, so check them." })).toBeNull();
+    });
+
+    it("finds a placeholder encoded twice, and the old marker before a newline", () => {
+        const body = '[left out: 80,000 chars. Read it with readPart, part "/context"]';
+        expect(placeholderAt({ b: JSON.stringify(JSON.stringify({ k: body })) })).toBe("/b");
+        expect(placeholderAt({ b: "Greet the caller...[truncated 2044 chars]\n" })).toBe("/b");
     });
 
     it("finds a placeholder inside JSON-encoded text", () => {

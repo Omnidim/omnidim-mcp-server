@@ -2,6 +2,13 @@ import { fold, pointer } from "./reply-parts.js";
 
 export const MAX_LIST_CHARS = 25000;
 
+const STATUS_LINE_ROOM = "API Response (Status: 200):\n".length;
+const BUDGET = MAX_LIST_CHARS - STATUS_LINE_ROOM;
+
+function fits(text: string, note: string): boolean {
+    return text.length + note.length + 2 <= BUDGET;
+}
+
 export const LIST_KEYS = [
     "bots",
     "call_log_data",
@@ -72,12 +79,8 @@ export function trimLargeResponse(data: unknown, tool?: string): { text: string;
     const dropNote = slim !== null ? ` Left out per-turn detail (interactions): read a call's turns with readPart, part ${turns}.` : "";
     if (slim !== null) {
         const slimText = JSON.stringify(slim, null, 2);
-        if (slimText.length <= MAX_LIST_CHARS) {
-            return {
-                text: slimText,
-                note: `[Left out per-turn detail (interactions) to fit. call_conversation has the transcript, and readPart reads the turns, part ${turns}.]`,
-            };
-        }
+        const slimNote = `[Left out per-turn detail (interactions) to fit. call_conversation has the transcript, and readPart reads the turns, part ${turns}.]`;
+        if (fits(slimText, slimNote)) return { text: slimText, note: slimNote };
         redacted = slim;
         full = slimText;
     }
@@ -91,12 +94,8 @@ export function trimLargeResponse(data: unknown, tool?: string): { text: string;
     while (kept > 1) {
         const trimmed = arr.slice(0, kept);
         const candidate = key ? JSON.stringify({ ...rest, [key]: trimmed }, null, 2) : JSON.stringify(trimmed, null, 2);
-        if (candidate.length <= MAX_LIST_CHARS) {
-            return {
-                text: candidate,
-                note: `[Showing ${kept} of ${arr.length} items.${dropNote} The rest were cut to fit, and the next page would skip them: ask again with pagesize ${kept} to read every row, filter, or fetch a specific item by ID for full detail.]`,
-            };
-        }
+        const rowsNote = `[Showing ${kept} of ${arr.length} items.${dropNote} The rest were cut to fit, and the next page would skip them: ask again with pagesize ${kept} to read every row, filter, or fetch a specific item by ID for full detail.]`;
+        if (fits(candidate, rowsNote)) return { text: candidate, note: rowsNote };
         kept = Math.max(1, Math.floor(kept * 0.6));
     }
 
@@ -109,6 +108,7 @@ export function trimLargeResponse(data: unknown, tool?: string): { text: string;
         `Each placeholder names its part: read it with readPart (${via}, the same arguments, and that part).]`;
     const text = fold(one, (work) => `${JSON.stringify(work, null, 2)}\n\n${note}`, {
         keep: new Set([rowsPtr, pointer(rowsPtr, 0)]),
+        budget: BUDGET,
     });
     if (text !== null) return { text: text.slice(0, -note.length - 2), note };
     return {

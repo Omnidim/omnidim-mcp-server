@@ -12,7 +12,10 @@ const AGENT = readFileSync(resolve(__dirname, "fixtures", "large-agent.json"), "
 
 type Reply = { isError?: boolean; content: { text: string }[] };
 
-async function withServer(calls: [string, Record<string, unknown>][]): Promise<{ replies: Reply[]; sent: string[] }> {
+async function withServer(
+    calls: [string, Record<string, unknown>][],
+    options: { reply?: string; env?: Record<string, string> } = {},
+): Promise<{ replies: Reply[]; sent: string[] }> {
     const dir = mkdtempSync(join(tmpdir(), "omnidim-readpart-"));
     const log = join(dir, "api.log");
     writeFileSync(log, "");
@@ -24,7 +27,8 @@ async function withServer(calls: [string, Record<string, unknown>][]): Promise<{
             OMNIDIM_API_KEY: "sk_test",
             OMNIDIM_TELEMETRY: "off",
             API_LOG: log,
-            API_REPLY: resolve(__dirname, "fixtures", "large-agent.json"),
+            API_REPLY: options.reply ?? resolve(__dirname, "fixtures", "large-agent.json"),
+            ...options.env,
         },
         stdio: ["pipe", "pipe", "ignore"],
     });
@@ -91,5 +95,39 @@ describe("a write holding a placeholder", () => {
         expect(replies[0].isError).toBe(true);
         expect(replies[0].content[0].text).toContain("readPart");
         expect(sent).toEqual([]);
+    }, 15_000);
+});
+
+describe("readPart and the guard, more cases", () => {
+    it("never shows a secret in the part it reads", async () => {
+        const dir = mkdtempSync(join(tmpdir(), "omnidim-secret-"));
+        const reply = join(dir, "reply.json");
+        writeFileSync(reply, JSON.stringify({ id: 1, integrations: [{ name: "crm", api_key: "sk_live_123" }] }));
+        const { replies } = await withServer([["readPart", { tool: "getAgent", arguments: { agent_id: 1 }, part: "/integrations/0" }]], { reply });
+        rmSync(dir, { recursive: true, force: true });
+        expect(replies[0].content[0].text).not.toContain("sk_live_123");
+    }, 15_000);
+
+    it("refuses a merged action that changes data, and sends nothing", async () => {
+        const { replies, sent } = await withServer([
+            ["readPart", { tool: "agentVersionActions", arguments: { action: "delete", agent_id: 1, version_id: 2 }, part: "" }],
+        ]);
+        expect(replies[0].isError).toBe(true);
+        expect(sent).toEqual([]);
+    }, 15_000);
+
+    it("refuses a write tool in read-only mode, and sends nothing", async () => {
+        const { replies, sent } = await withServer(
+            [["readPart", { tool: "updateAgent", arguments: { agent_id: 1 }, part: "" }]],
+            { env: { OMNIDIM_READONLY: "1" } },
+        );
+        expect(replies[0].isError).toBe(true);
+        expect(sent).toEqual([]);
+    }, 15_000);
+
+    it("still runs a read whose arguments mention a placeholder", async () => {
+        const { sent } = await withServer([["listAgents", { name: '[left out: 9 chars. Read it with readPart, part "/name"]' }]]);
+        expect(sent).toHaveLength(1);
+        expect(sent[0]).toMatch(/^GET /);
     }, 15_000);
 });

@@ -10,6 +10,8 @@ A list reply over 25,000 characters with one huge row was cut at character 25,00
 - **A single record that is too big still comes back whole,** as it did before. This server only shortens list replies, so no client loses a reply it can read today.
 - **One `readPart` tool reads any value of any API read tool's reply.** It reruns the read tool with the same arguments. Long text comes in character ranges, long lists in whole items, and large objects with their own long values left out, or in key ranges. It runs only tools that fetch with GET, and it never runs the docs, guide or connect tools.
 - **A write whose arguments hold a placeholder, or end with the old `...[truncated N chars]` marker, is refused before it is sent.** The old marker in the middle of a sentence still goes through.
+- **Every shortened reply fits in 25,000 chars counting the status line and the note.** Before this, the note was added after a body that already filled the budget.
+- **A placeholder is caught at any depth of JSON encoding.** A refusal comes back as JSON `{"error": ...}`, as on the hosted server.
 - **The format matches the hosted server** (`docs/agents/guides/long-replies-left-out-parts-and-readpart.md` in omnidim-mcp-cloud), so a playbook works the same on both.
 
 ## Consequences

@@ -3,7 +3,7 @@ export const MAX_REPLY_CHARS = 25000;
 const FOLD_MIN_CHARS = 200;
 
 export const PLACEHOLDER_RE =
-    /\[left out: [\d,]+ (?:chars|items|keys)\. Read it with readPart, part \\?"|\.\.\.\[truncated \d+ chars\]$|^\.\.\.\[truncated \d+ more items\]$/;
+    /\[left out: [\d,]+ (?:chars|items|keys)\. Read it with readPart, part \\*"|\.\.\.\[truncated \d+ chars\]\s*$|^\s*\.\.\.\[truncated \d+ more items\]\s*$/;
 
 type Container = Record<string, unknown> | unknown[];
 
@@ -85,9 +85,10 @@ function foldCandidates(value: unknown, ptr: string, keep: ReadonlySet<string>):
 export function fold(
     data: unknown,
     render: (work: unknown) => string,
-    options: { base?: string; keep?: ReadonlySet<string> } = {},
+    options: { base?: string; keep?: ReadonlySet<string>; budget?: number } = {},
 ): string | null {
     const base = options.base ?? "";
+    const budget = options.budget ?? MAX_REPLY_CHARS;
     const work: unknown = structuredClone(data);
     const candidates = foldCandidates(work, "", options.keep ?? new Set()).sort(
         (a, b) => a.kind - b.kind || b.size - a.size,
@@ -95,9 +96,9 @@ export function fold(
     let estimate = render(work).length;
     const folded: string[] = [];
     for (const { size: was, ptr } of candidates) {
-        if (estimate <= MAX_REPLY_CHARS) {
+        if (estimate <= budget) {
             const text = render(work);
-            if (text.length <= MAX_REPLY_CHARS) return text;
+            if (text.length <= budget) return text;
             estimate = text.length;
         }
         if (folded.some((done) => ptr.startsWith(`${done}/`))) continue;
@@ -109,7 +110,7 @@ export function fold(
         estimate -= was - size(marker);
     }
     const text = render(work);
-    return text.length <= MAX_REPLY_CHARS ? text : null;
+    return text.length <= budget ? text : null;
 }
 
 export function placeholderAt(value: unknown, ptr = ""): string | null {
@@ -122,10 +123,12 @@ export function placeholderAt(value: unknown, ptr = ""): string | null {
 }
 
 export function refusedPlaceholderText(tool: string, where: string): string {
-    return (
-        `${tool} was not sent: ${where || "an argument"} holds a placeholder from a shortened reply, not the ` +
-        "real text. Read the full value with readPart, put it in place of the placeholder, then send again."
-    );
+    return JSON.stringify({
+        error:
+            `${tool} was not sent: ${where || "an argument"} holds a placeholder from a shortened reply, not the ` +
+        "real text. Read the full value with readPart, put it in place of the placeholder, then send again. " +
+        "If the saved text itself ends with ...[truncated N chars], an earlier edit cut it: rewrite that part in full.",
+    });
 }
 
 const INSIDE_NOTE = "Long values inside were left out whole. Read each with readPart and its part.";
