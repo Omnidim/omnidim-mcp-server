@@ -15,6 +15,7 @@ const HAND_MARKS: Record<string, ToolAnnotations> = {
   readGuide: { title: "Read a playbook or guide", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   connectPhoneNumber: { title: "Connect your own number", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   connectIntegration: { title: "Connect an app that needs sign-in", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  readPart: { title: "Read part of a reply in full", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
 };
 
 export function toolAnnotations(def: { name: string; method: string }): ToolAnnotations {

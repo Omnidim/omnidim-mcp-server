@@ -1,3 +1,5 @@
+import { fold, pointer } from "./reply-parts.js";
+
 export const MAX_LIST_CHARS = 25000;
 
 export const LIST_KEYS = [
@@ -40,6 +42,12 @@ export function findList(data: unknown): { arr: unknown[]; key: string | null } 
     return null;
 }
 
+function turnsPart(data: unknown): string {
+    const list = findList(data);
+    if (!list) return "/interactions";
+    return list.key ? `${pointer("", list.key)}/<row>/interactions` : "/<row>/interactions";
+}
+
 function withoutTurnDetail(data: unknown): unknown | null {
     const list = findList(data);
     const rows = list ? list.arr : [data];
@@ -53,19 +61,21 @@ function withoutTurnDetail(data: unknown): unknown | null {
     return list.key ? { ...(data as Record<string, unknown>), [list.key]: slim } : slim;
 }
 
-export function trimLargeResponse(data: unknown): { text: string; note?: string } {
+export function trimLargeResponse(data: unknown, tool?: string): { text: string; note?: string } {
     let redacted = redactSensitive(data);
     let full = JSON.stringify(redacted, null, 2);
     if (full.length <= MAX_LIST_CHARS) return { text: full };
+    const fullChars = full.length;
 
     const slim = withoutTurnDetail(redacted);
-    const dropNote = slim !== null ? " Left out per-turn detail (interactions)." : "";
+    const turns = turnsPart(redacted);
+    const dropNote = slim !== null ? ` Left out per-turn detail (interactions): read a call's turns with readPart, part ${turns}.` : "";
     if (slim !== null) {
         const slimText = JSON.stringify(slim, null, 2);
         if (slimText.length <= MAX_LIST_CHARS) {
             return {
                 text: slimText,
-                note: "[Left out per-turn detail (interactions) to fit. call_conversation has the transcript.]",
+                note: `[Left out per-turn detail (interactions) to fit. call_conversation has the transcript, and readPart reads the turns, part ${turns}.]`,
             };
         }
         redacted = slim;
@@ -90,8 +100,19 @@ export function trimLargeResponse(data: unknown): { text: string; note?: string 
         kept = Math.max(1, Math.floor(kept * 0.6));
     }
 
+    const rowsPtr = key ? pointer("", key) : "";
+    const one = key ? { ...rest, [key]: arr.slice(0, 1) } : arr.slice(0, 1);
+    const shown = arr.length > 1 ? ` Showing 1 of ${arr.length} items: ask again with pagesize 1.` : "";
+    const via = tool ? `tool ${tool}` : "the same tool";
+    const note =
+        `[Long values were left out whole to fit (full reply: ${fullChars.toLocaleString("en-US")} chars).${shown}${dropNote} ` +
+        `Each placeholder names its part: read it with readPart (${via}, the same arguments, and that part).]`;
+    const text = fold(one, (work) => `${JSON.stringify(work, null, 2)}\n\n${note}`, {
+        keep: new Set([rowsPtr, pointer(rowsPtr, 0)]),
+    });
+    if (text !== null) return { text: text.slice(0, -note.length - 2), note };
     return {
-        text: full.slice(0, MAX_LIST_CHARS),
-        note: `[Response truncated. Full size: ${full.length} chars.${dropNote}]`,
+        text: "{}",
+        note: `[Result too large to return whole (${fullChars.toLocaleString("en-US")} chars). Read it in parts with readPart (${via}, the same arguments, part "").]`,
     };
 }

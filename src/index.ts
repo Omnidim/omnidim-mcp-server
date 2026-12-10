@@ -5,7 +5,7 @@
 import { readApiKey } from "./credentials.js";
 import { isInteractive, printInteractiveHelp, startupBanner } from "./banner.js";
 import { USER_AGENT } from "./package-info.js";
-import { trimLargeResponse } from "./response-trim.js";
+import { redactSensitive, trimLargeResponse } from "./response-trim.js";
 import { requestIdNote } from "./tool-errors.js";
 import { beginSession, emitSessionCrash, emitSessionEnd, endSession, recordToolError, recordToolResult } from "./telemetry.js";
 import { READ_GUIDE_INSTRUCTION, addGuideTool, callGuideTool, isGuideTool, registerProcedures } from "./procedures.js";
@@ -14,6 +14,8 @@ import { addShowWorkflow } from "./workflow-canvas.js";
 import { toolDescription, toolMeta } from "./tool-hints.js";
 import { addDocsTools, callDocsTool, isDocsTool } from "./docs-tools.js";
 import { addConnectTool, callConnectTool, isConnectTool } from "./connect-tool.js";
+import { addReadPartTool, isReadPartTool, planReadPart, type PartRead } from "./read-part-tool.js";
+import { placeholderAt, readPart, refusedPlaceholderText } from "./reply-parts.js";
 import { flatInputSchema, nestBodyArgs } from "./flat-args.js";
 import { foldMergedTools, isMergedTool, pickMergedAction, unknownToolMessage } from "./merged-tools.js";
 import { notifyUpdates } from "./update-notifier.js";
@@ -2597,6 +2599,7 @@ addShowWorkflow(toolDefinitionMap);
 addDocsTools(toolDefinitionMap);
 addConnectTool(toolDefinitionMap);
 addGuideTool(toolDefinitionMap);
+addReadPartTool(toolDefinitionMap);
 foldMergedTools(toolDefinitionMap);
 if (readOnlyMode()) keepReadOnlyTools(toolDefinitionMap);
 
@@ -2635,6 +2638,11 @@ server.setRequestHandler("tools/call", async (request: CallToolRequest): Promise
   if (isDocsTool(toolName)) return await callDocsTool(toolName, toolArgs ?? {});
   if (isGuideTool(toolName)) return callGuideTool(toolArgs ?? {});
   if (isConnectTool(toolName)) return callConnectTool(toolArgs ?? {});
+  if (isReadPartTool(toolName)) {
+    const plan = planReadPart(toolArgs ?? {}, toolDefinitionMap);
+    if (plan.kind === "refused") return { isError: true, content: [{ type: "text", text: `Error: ${plan.error}` }] };
+    return await executeApiTool(plan.tool, plan.def as McpToolDefinition, nestBodyArgs(plan.def, plan.args), securitySchemes, plan.read);
+  }
   if (isMergedTool(toolDefinition)) {
     const picked = pickMergedAction(toolDefinition, toolArgs ?? {});
     if ("error" in picked) return { isError: true, content: [{ type: "text", text: `Error: ${picked.error}` }] };
@@ -2767,7 +2775,8 @@ async function executeApiTool(
     toolName: string,
     definition: McpToolDefinition,
     toolArgs: JsonObject,
-    allSecuritySchemes: Record<string, any>
+    allSecuritySchemes: Record<string, any>,
+    read?: PartRead
 ): Promise<CallToolResult> {
   try {
     // Validate arguments against the input schema
@@ -2785,6 +2794,12 @@ async function executeApiTool(
              const errorMessage = error instanceof Error ? error.message : String(error);
              return { isError: true, content: [{ type: 'text', text: `Internal error during validation setup: ${errorMessage}` }] };
         }
+    }
+
+    const placeholderPath = definition.method.toLowerCase() === 'get' ? null : placeholderAt(validatedArgs);
+    if (placeholderPath !== null) {
+        recordToolResult(toolName, 'placeholder_refused');
+        return { isError: true, content: [{ type: 'text', text: refusedPlaceholderText(toolName, placeholderPath) }] };
     }
 
     // Prepare URL, query parameters, headers, and request body
@@ -3005,7 +3020,12 @@ async function executeApiTool(
     // Handle JSON responses
     if (contentType.includes('application/json') && typeof response.data === 'object' && response.data !== null) {
          try {
-             const trimmed = trimLargeResponse(response.data);
+             if (read) {
+                 const part = readPart(redactSensitive(response.data), read.part, read.offset);
+                 recordToolResult(toolName, part.isError ? 'part_missing' : 'ok');
+                 return { ...(part.isError && { isError: true }), content: [{ type: "text", text: part.text }] };
+             }
+             const trimmed = trimLargeResponse(response.data, toolName);
              responseText = trimmed.text;
              if (trimmed.note) responseText += `\n\n${trimmed.note}`;
          } catch { 

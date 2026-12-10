@@ -120,6 +120,7 @@ Each tool maps to one endpoint of the [OmniDimension API](https://docs.omnidim.i
 | Test chats | Chat with an agent by text to test it: tools answer with results you script, and you get the transcript and extracted variables back | 4 |
 | Docs | Search and read [docs.omnidim.io](https://docs.omnidim.io), with no access to your account | 2 |
 | Account | Balance and its history, payments, plan, referrals, support cases, and a web call session | 8 |
+| Long replies | Read any value of a long reply in full, such as one prompt section or one call's turns | 1 |
 
 <details>
 <summary>All tool names</summary>
@@ -138,6 +139,7 @@ Each tool maps to one endpoint of the [OmniDimension API](https://docs.omnidim.i
 | Docs | `searchDocs`, `readDoc` |
 | Test chats | `createChatSession`, `sendChatMessage`, `endChatSession`, `getChatSession` |
 | Account | `getAccountBalance`, `getBalanceHistory`, `listPayments`, `getPlanAndAddons`, `getReferrals`, `listSupportCases`, `getSupportCase`, `createSession` |
+| Long replies | `readPart` |
 
 </details>
 
