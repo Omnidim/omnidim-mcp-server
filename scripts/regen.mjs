@@ -264,7 +264,7 @@ if (!src.includes(bannerAnchor)) {
 }
 src = src.replace(
   bannerAnchor,
-  `${bannerAnchor}\nimport { readApiKey } from "./credentials.js";\nimport { isInteractive, printInteractiveHelp, startupBanner } from "./banner.js";\nimport { USER_AGENT } from "./package-info.js";\nimport { trimLargeResponse } from "./response-trim.js";\nimport { requestIdNote } from "./tool-errors.js";\nimport { beginSession, emitSessionCrash, emitSessionEnd, endSession, recordToolError, recordToolResult } from "./telemetry.js";\nimport { READ_GUIDE_INSTRUCTION, addGuideTool, callGuideTool, isGuideTool, registerProcedures } from "./procedures.js";\nimport { keepReadOnlyTools, readOnlyMode, toolAnnotations } from "./tool-annotations.js";\nimport { addShowWorkflow } from "./workflow-canvas.js";\nimport { toolDescription, toolMeta } from "./tool-hints.js";\nimport { addDocsTools, callDocsTool, isDocsTool } from "./docs-tools.js";\nimport { addConnectTool, callConnectTool, isConnectTool } from "./connect-tool.js";\nimport { flatInputSchema, nestBodyArgs } from "./flat-args.js";\nimport { foldMergedTools, isMergedTool, pickMergedAction, unknownToolMessage } from "./merged-tools.js";\nimport { notifyUpdates } from "./update-notifier.js";\n`
+  `${bannerAnchor}\nimport { readApiKey } from "./credentials.js";\nimport { isInteractive, printInteractiveHelp, startupBanner } from "./banner.js";\nimport { USER_AGENT } from "./package-info.js";\nimport { redactSensitive, trimLargeResponse } from "./response-trim.js";\nimport { requestIdNote } from "./tool-errors.js";\nimport { beginSession, emitSessionCrash, emitSessionEnd, endSession, recordToolError, recordToolResult } from "./telemetry.js";\nimport { READ_GUIDE_INSTRUCTION, addGuideTool, callGuideTool, isGuideTool, registerProcedures } from "./procedures.js";\nimport { keepReadOnlyTools, readOnlyMode, toolAnnotations } from "./tool-annotations.js";\nimport { addShowWorkflow } from "./workflow-canvas.js";\nimport { toolDescription, toolMeta } from "./tool-hints.js";\nimport { addDocsTools, callDocsTool, isDocsTool } from "./docs-tools.js";\nimport { addConnectTool, callConnectTool, isConnectTool } from "./connect-tool.js";\nimport { addReadPartTool, isReadPartTool, planReadPart, type PartRead } from "./read-part-tool.js";\nimport { placeholderAt, readPart, refusedPlaceholderText } from "./reply-parts.js";\nimport { flatInputSchema, nestBodyArgs } from "./flat-args.js";\nimport { foldMergedTools, isMergedTool, pickMergedAction, unknownToolMessage } from "./merged-tools.js";\nimport { notifyUpdates } from "./update-notifier.js";\n`
 );
 
 src = src.replaceAll(
@@ -455,7 +455,7 @@ src = src.replace(
 
 src = src.replace(
   /(const toolDefinitionMap: Map<string, McpToolDefinition> = new Map\(\[[\s\S]*?\n\]\);\n)/,
-  `$1addShowWorkflow(toolDefinitionMap);\naddDocsTools(toolDefinitionMap);\naddConnectTool(toolDefinitionMap);\naddGuideTool(toolDefinitionMap);\nfoldMergedTools(toolDefinitionMap);\nif (readOnlyMode()) keepReadOnlyTools(toolDefinitionMap);\n`
+  `$1addShowWorkflow(toolDefinitionMap);\naddDocsTools(toolDefinitionMap);\naddConnectTool(toolDefinitionMap);\naddGuideTool(toolDefinitionMap);\naddReadPartTool(toolDefinitionMap);\nfoldMergedTools(toolDefinitionMap);\nif (readOnlyMode()) keepReadOnlyTools(toolDefinitionMap);\n`
 );
 
 src = src.replace(
@@ -509,6 +509,41 @@ src = src.replace(
   return await executeApiTool(toolName, toolDefinition, nestBodyArgs(toolDefinition, toolArgs ?? {}), securitySchemes);`
 );
 src = src.replace(
+  '\n  if (isMergedTool(toolDefinition)) {\n    const picked = pickMergedAction(toolDefinition, toolArgs ?? {});',
+  `
+  if (isReadPartTool(toolName)) {
+    const plan = planReadPart(toolArgs ?? {}, toolDefinitionMap);
+    if (plan.kind === "refused") return { isError: true, content: [{ type: "text", text: \`Error: \${plan.error}\` }] };
+    return await executeApiTool(plan.tool, plan.def as McpToolDefinition, nestBodyArgs(plan.def, plan.args), securitySchemes, plan.read);
+  }
+  if (isMergedTool(toolDefinition)) {
+    const picked = pickMergedAction(toolDefinition, toolArgs ?? {});`
+);
+src = src.replace(
+  '    allSecuritySchemes: Record<string, any>\n): Promise<CallToolResult> {',
+  '    allSecuritySchemes: Record<string, any>,\n    read?: PartRead\n): Promise<CallToolResult> {'
+);
+src = src.replace(
+  /(validatedArgs = zodSchema\.parse\(argsToParse\) as JsonObject;\n\s*\} catch \(error: unknown\) \{[\s\S]*?\n {4}\}\n)/,
+  `$1
+    const placeholderPath = definition.method.toLowerCase() === 'get' ? null : placeholderAt(validatedArgs);
+    if (placeholderPath !== null) {
+        recordToolResult(toolName, 'placeholder_refused');
+        return { isError: true, content: [{ type: 'text', text: refusedPlaceholderText(toolName, placeholderPath) }] };
+    }
+`
+);
+src = src.replace(
+  '             const trimmed = trimLargeResponse(response.data);\n',
+  `             if (read) {
+                 const part = readPart(redactSensitive(response.data), read.part, read.offset);
+                 recordToolResult(toolName, part.isError ? 'part_missing' : 'ok');
+                 return { ...(part.isError && { isError: true }), content: [{ type: "text", text: part.text }] };
+             }
+             const trimmed = trimLargeResponse(response.data, toolName);
+`
+);
+src = src.replace(
   '    console.error(`Error: Unknown tool requested: ${toolName}`);\n    return { content: [{ type: "text", text: `Error: Unknown tool requested: ${toolName}` }] };',
   '    const message = unknownToolMessage(toolName);\n    console.error(`Error: ${message}`);\n    return { content: [{ type: "text", text: `Error: ${message}` }] };'
 );
@@ -544,6 +579,12 @@ const REQUIRED = [
   'if (isGuideTool(toolName)) return callGuideTool',
   'addConnectTool(toolDefinitionMap);',
   'if (isConnectTool(toolName)) return callConnectTool',
+  'addReadPartTool(toolDefinitionMap);',
+  'if (isReadPartTool(toolName)) {',
+  'read?: PartRead',
+  'placeholderAt(validatedArgs)',
+  'readPart(redactSensitive(response.data), read.part, read.offset)',
+  'trimLargeResponse(response.data, toolName)',
   'export const API_BASE_URL = "https://omnidim.io/api/v1";',
   'process.env.OMNIDIM_API_KEY ||',
   'isError: true, content: [{ type: "text", text: errorMessage }]',
