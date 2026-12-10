@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.36.0](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.35.0...v0.36.0) (2026-12-10)
+
+
+### Added
+
+* **response-trim:** long replies leave values out whole, and readPart reads any of them ([#196](https://github.com/Omnidim/omnidim-mcp-server/issues/196)) ([07cde0c](https://github.com/Omnidim/omnidim-mcp-server/commit/07cde0c9c79cd6d63b223bdf392c2092929b01a1))
+
 ## [0.35.0](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.34.0...v0.35.0) (2026-12-07)
 
 
