@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.36.2](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.36.1...v0.36.2) (2026-12-11)
+
+
+### Fixed
+
+* link the MCP docs from npm and add call and WhatsApp keywords ([#201](https://github.com/Omnidim/omnidim-mcp-server/issues/201)) ([0a31dad](https://github.com/Omnidim/omnidim-mcp-server/commit/0a31dad4266d9cf5bc04740b5452388412655c1c))
+
 ## [0.36.1](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.36.0...v0.36.1) (2026-12-10)
 
 
