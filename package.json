@@ -41,9 +41,12 @@
     "claude",
     "cursor",
     "grok-build",
-    "anthropic"
+    "anthropic",
+    "phone-calls",
+    "call-campaigns",
+    "whatsapp"
   ],
-  "homepage": "https://omnidim.io",
+  "homepage": "https://docs.omnidim.io/docs/mcp",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Omnidim/omnidim-mcp-server.git"
