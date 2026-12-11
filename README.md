@@ -1,4 +1,4 @@
-# @omnidim-ai/mcp-server
+# OmniDimension MCP server
 
 ![Ask your agent and it runs the calls: a terminal that starts a call campaign, and one call from it](https://raw.githubusercontent.com/Omnidim/omnidim-mcp-server/main/assets/banner.png)
 
