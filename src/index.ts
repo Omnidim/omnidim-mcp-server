@@ -713,11 +713,14 @@ The phone number must include a country code with a leading plus.
 
 With \`summary=day\`, returns per-day counts for one agent instead of
 call rows: how calls were started, how many were dialed with their own
-post-call actions, and what each delivery channel did. Use it to
-compare a good day with a bad day before reading single calls.
+post-call actions, what each delivery channel did, how fast the agent
+replied, and how many calls had words ignored, a cut-off or a fallback.
+The same reply and call numbers come per agent version. Use it to
+compare a good day or version with a bad one before reading single calls.
 \`agentid\`, \`date_from\` and \`date_to\` are required, for at most 31 days
 and 20,000 calls. A range that is too large or too slow returns \`400\`
-asking for fewer days.
+asking for fewer days. One summary runs per account at a time: a
+second one returns \`429\` with \`Retry-After\`.
 
 (Tags: Calls)`,
     inputSchema: {"type":"object","properties":{"pageno":{"type":"integer","minimum":1,"default":1,"description":"Page number for pagination."},"pagesize":{"type":"integer","minimum":1,"default":30,"maximum":150,"description":"Number of items per page."},"agentid":{"type":"number","description":"Filter by agent ID."},"call_status":{"type":"string","enum":["completed","busy","failed","no-answer"],"description":"Filter by call outcome."},"bulk_call_id":{"type":"number","description":"Filter by bulk-call campaign ID. Takes one ID."},"date_from":{"type":"string","format":"date","description":"Only calls on or after this day (`YYYY-MM-DD`), in your account's time zone."},"date_to":{"type":"string","format":"date","description":"Only calls on or before this day (`YYYY-MM-DD`), in your account's time zone. Can't be before `date_from`."},"to_number":{"type":"string","description":"Only calls to this phone number. Digits with an optional leading `+`; part of a number matches too, so `5551234567` also finds `+15551234567`."},"from_number":{"type":"string","description":"Only calls from this phone number. Same format as `to_number`."},"call_direction":{"type":"string","enum":["inbound","outbound"],"description":"Only inbound or only outbound calls."},"channel_type":{"type":"string","enum":["Call","Chat","Web Call","Simulation Call","Widget-Chat","Widget-Call","WhatsApp","SMS","Email","MCP-Test","API-Chat"],"description":"One channel only."},"min_duration":{"type":"number","minimum":0,"description":"At least this many seconds long."},"max_duration":{"type":"number","minimum":0,"description":"At most this many seconds long."},"transferred":{"type":"boolean","description":"Transferred calls only, or untransferred only."},"summary":{"type":"string","enum":["day"],"description":"Set to `day` for per-day counts for one agent instead of call rows. Needs `agentid`, `date_from` and `date_to` (at most 31 days and 20,000 calls). Other filters and pagination don't apply."},"include_details":{"type":"boolean","default":true,"description":"Set to `false` for a lighter list. Each row then leaves out\n`call_conversation`, `sentiment_analysis_details`, `llm_prompt`,\n`voice_insides`, `custom_variables` and `metadata`. Fetch those for\none call with Get call log.\n"}}},
