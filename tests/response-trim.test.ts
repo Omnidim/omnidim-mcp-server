@@ -208,3 +208,17 @@ describe("trimLargeResponse paging", () => {
         expect(JSON.parse(result.text).next_cursor).toBe("abc");
     });
 });
+
+describe("carrier names", () => {
+    it.each(["number_provider", "call_service"])("uses the carrier label in %s", (field) => {
+        const reply = { rows: [{ id: 1, [field]: "provider_a", carrier_label: "Carrier 1" }] };
+        expect(redactSensitive(reply)).toEqual({
+            rows: [{ id: 1, [field]: "Carrier 1", carrier_label: "Carrier 1" }],
+        });
+    });
+
+    it.each([null, ""])("keeps the provider when the label is %j", (label) => {
+        const row = { number_provider: "twilio", call_service: "twilio", carrier_label: label };
+        expect(redactSensitive(row)).toEqual(row);
+    });
+});
