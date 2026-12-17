@@ -33,7 +33,7 @@ codex mcp add omnidim --url https://mcp.omnidim.io/mcp
 | Claude Desktop, Claude.ai | Settings, Connectors, Add custom connector, then paste `https://mcp.omnidim.io/mcp`. [Claude guide](https://docs.omnidim.io/docs/mcp/connect/claude-desktop) |
 | ChatGPT | Add `https://mcp.omnidim.io/mcp` as a custom connector. [MCP overview](https://docs.omnidim.io/docs/mcp) |
 | Claude Code | Run the command above, then `/mcp` to sign in. [Claude Code guide](https://docs.omnidim.io/docs/mcp/connect/claude-code) |
-| Codex | Run the command above, then `codex mcp login omnidim`. [Codex guide](https://docs.omnidim.io/docs/mcp/connect/codex) |
+| Codex | Install OmniDimension from the [plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b06efbef0008191886ffe2fec7d1d86): type `/plugins` in the CLI, or open Plugins in the app. For the server only, run the command above, then `codex mcp login omnidim`. [Codex guide](https://docs.omnidim.io/docs/mcp/connect/codex) |
 | Grok Build (formerly Cursor) | The button above, or the [Grok Build guide](https://docs.omnidim.io/docs/mcp/connect/grok-build) |
 | VS Code | The button above, or the [VS Code guide](https://docs.omnidim.io/docs/mcp/connect/vscode) |
 | Windsurf | [Windsurf guide](https://docs.omnidim.io/docs/mcp/connect/windsurf) |
