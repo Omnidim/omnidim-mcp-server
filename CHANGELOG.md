@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.37.0](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.36.4...v0.37.0) (2026-12-17)
+
+
+### Added
+
+* ask if contacts agreed before adding a list to a bulk campaign ([#210](https://github.com/Omnidim/omnidim-mcp-server/issues/210)) ([c5810be](https://github.com/Omnidim/omnidim-mcp-server/commit/c5810bec8e816d670796590dc405c524f0495cc6))
+
 ## [0.36.4](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.36.3...v0.36.4) (2026-12-16)
 
 
