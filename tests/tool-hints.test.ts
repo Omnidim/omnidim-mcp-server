@@ -3,7 +3,12 @@ import { resolve } from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { ALWAYS_LOADED, CALLER_TEXT_NOTE, CALLER_TEXT_TOOLS } from "../src/tool-hints.js";
+import {
+    ALWAYS_LOADED,
+    CALLER_TEXT_NOTE,
+    CONTACTS_AGREED_NOTE,
+    NOTED_TOOLS,
+} from "../src/tool-hints.js";
 
 const BINARY = resolve(__dirname, "..", "build", "index.js");
 const TOOL_LIST_BUDGET_CHARS = 185_000;
@@ -56,9 +61,14 @@ describe("tool hints in the served tools/list", () => {
         ]);
     });
 
+    it("asks if the contacts agreed only on the bulk list tools", () => {
+        const asking = tools.filter((t) => t.description.includes(CONTACTS_AGREED_NOTE)).map((t) => t.name);
+        expect(asking.sort()).toEqual(["addBulkCallContacts", "addWhatsappCampaignContacts", "createBulkCall"]);
+    });
+
     it("serves every hinted tool, so a rename fails here", () => {
         const names = new Set(tools.map((t) => t.name));
-        for (const name of [...ALWAYS_LOADED, ...CALLER_TEXT_TOOLS]) expect(names.has(name), name).toBe(true);
+        for (const name of [...ALWAYS_LOADED, ...[...NOTED_TOOLS.values()].flatMap((noted) => [...noted])]) expect(names.has(name), name).toBe(true);
     });
 
     it("keeps the canvas link on showWorkflow", () => {
