@@ -23,7 +23,7 @@ export const CONTACTS_AGREED_NOTE =
 
 export const KEYS_STAY_OUT_NOTE =
     "Never ask for a key, token or password in the chat, and leave `headers` out. If the endpoint " +
-    "needs one, the user adds it as a header of this integration at https://omnidim.io/integration.";
+    "needs one, the user adds it to the integration at https://omnidim.io/integration.";
 
 export const NOTED_TOOLS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     [CALLER_TEXT_NOTE, CALLER_TEXT_TOOLS],
