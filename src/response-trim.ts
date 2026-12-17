@@ -26,12 +26,16 @@ export const LIST_KEYS = [
     "items",
 ];
 
+const CARRIER_FIELDS = new Set(["number_provider", "call_service"]);
+
 export function redactSensitive(value: unknown): unknown {
     if (Array.isArray(value)) return value.map(redactSensitive);
     if (value && typeof value === "object") {
+        const label = "carrier_label" in value ? value.carrier_label : null;
         const out: Record<string, unknown> = {};
         for (const [k, v] of Object.entries(value)) {
-            out[k] = k === "api_key" ? "[redacted]" : redactSensitive(v);
+            const shown = label && CARRIER_FIELDS.has(k) ? label : v;
+            out[k] = k === "api_key" ? "[redacted]" : redactSensitive(shown);
         }
         return out;
     }
