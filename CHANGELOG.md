@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.37.1](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.37.0...v0.37.1) (2026-12-17)
+
+
+### Fixed
+
+* use the number shop's carrier name in phone number and call log replies ([#214](https://github.com/Omnidim/omnidim-mcp-server/issues/214)) ([fb41239](https://github.com/Omnidim/omnidim-mcp-server/commit/fb4123992f4cebf7bee540f6c66aadddaece29d0))
+
 ## [0.37.0](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.36.4...v0.37.0) (2026-12-17)
 
 
