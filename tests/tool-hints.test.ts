@@ -4,10 +4,8 @@ import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
-    AGENT_SAYS_IT_IS_AI_NOTE,
     ALWAYS_LOADED,
     CALLER_TEXT_NOTE,
-    CHECK_BEFORE_CALLING_NOTE,
     CONTACTS_AGREED_NOTE,
     NOTED_TOOLS,
 } from "../src/tool-hints.js";
@@ -63,13 +61,9 @@ describe("tool hints in the served tools/list", () => {
         ]);
     });
 
-    it.each([
-        ["asks if contacts agreed wherever contacts go in", CONTACTS_AGREED_NOTE, ["addBulkCallContact", "addBulkCallContacts", "addWhatsappCampaignContacts", "createBulkCall"]],
-        ["has new agents say they are AI and the call is recorded", AGENT_SAYS_IT_IS_AI_NOTE, ["createAgent"]],
-        ["checks the agent says it is AI wherever calls start", CHECK_BEFORE_CALLING_NOTE, ["addBulkCallContact", "bulkCallActions", "createBulkCall", "dispatchCall", "retryBulkCall"]],
-    ])("%s", (_, note, expected) => {
-        const told = tools.filter((t) => t.description.includes(note)).map((t) => t.name);
-        expect(told.sort()).toEqual(expected);
+    it("asks if the contacts agreed only on the bulk list tools", () => {
+        const asking = tools.filter((t) => t.description.includes(CONTACTS_AGREED_NOTE)).map((t) => t.name);
+        expect(asking.sort()).toEqual(["addBulkCallContacts", "addWhatsappCampaignContacts", "createBulkCall"]);
     });
 
     it("serves every hinted tool, so a rename fails here", () => {

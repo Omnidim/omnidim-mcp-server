@@ -18,23 +18,12 @@ export const CALLER_TEXT_NOTE =
 
 export const CONTACTS_AGREED_NOTE =
     "Add only people who agreed to hear from this business, without anyone who asked not to " +
-    "be contacted. Ask the user once per list or lead source, unless they already said so. " +
-    "If the answer is no or unknown, add nobody.";
-
-export const AGENT_SAYS_IT_IS_AI_NOTE =
-    "Write every phone agent to say, in its greeting or the line right after it, that it is " +
-    "an AI assistant and that the call is recorded.";
-
-export const CHECK_BEFORE_CALLING_NOTE =
-    "Before calling anyone but the user, check once per agent with `getAgent` that the " +
-    "version callers hear says early on that it is an AI assistant and the call is recorded. " +
-    "If not, tell the user and offer to add that line. The user decides.";
+    "be contacted. Ask the user once per list, unless they already said so. If the answer is " +
+    "no or unknown, add nobody.";
 
 export const NOTED_TOOLS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     [CALLER_TEXT_NOTE, CALLER_TEXT_TOOLS],
-    [CONTACTS_AGREED_NOTE, new Set(["createBulkCall", "addBulkCallContact", "addBulkCallContacts", "addWhatsappCampaignContacts"])],
-    [AGENT_SAYS_IT_IS_AI_NOTE, new Set(["createAgent"])],
-    [CHECK_BEFORE_CALLING_NOTE, new Set(["dispatchCall", "createBulkCall", "bulkCallActions", "retryBulkCall", "addBulkCallContact"])],
+    [CONTACTS_AGREED_NOTE, new Set(["createBulkCall", "addBulkCallContacts", "addWhatsappCampaignContacts"])],
 ]);
 
 export function toolMeta(name: string): Record<string, unknown> | undefined {
