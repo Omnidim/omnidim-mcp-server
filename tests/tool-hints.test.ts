@@ -3,7 +3,14 @@ import { resolve } from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { ALWAYS_LOADED, CALLER_TEXT_NOTE, CALLER_TEXT_TOOLS } from "../src/tool-hints.js";
+import {
+    AGENT_SAYS_IT_IS_AI_NOTE,
+    ALWAYS_LOADED,
+    CALLER_TEXT_NOTE,
+    CHECK_BEFORE_CALLING_NOTE,
+    CONTACTS_AGREED_NOTE,
+    NOTED_TOOLS,
+} from "../src/tool-hints.js";
 
 const BINARY = resolve(__dirname, "..", "build", "index.js");
 const TOOL_LIST_BUDGET_CHARS = 185_000;
@@ -56,9 +63,18 @@ describe("tool hints in the served tools/list", () => {
         ]);
     });
 
+    it.each([
+        ["asks if contacts agreed wherever contacts go in", CONTACTS_AGREED_NOTE, ["addBulkCallContact", "addBulkCallContacts", "addWhatsappCampaignContacts", "createBulkCall"]],
+        ["has new agents say they are AI and the call is recorded", AGENT_SAYS_IT_IS_AI_NOTE, ["createAgent"]],
+        ["checks the agent says it is AI wherever calls start", CHECK_BEFORE_CALLING_NOTE, ["addBulkCallContact", "bulkCallActions", "createBulkCall", "dispatchCall", "retryBulkCall"]],
+    ])("%s", (_, note, expected) => {
+        const told = tools.filter((t) => t.description.includes(note)).map((t) => t.name);
+        expect(told.sort()).toEqual(expected);
+    });
+
     it("serves every hinted tool, so a rename fails here", () => {
         const names = new Set(tools.map((t) => t.name));
-        for (const name of [...ALWAYS_LOADED, ...CALLER_TEXT_TOOLS]) expect(names.has(name), name).toBe(true);
+        for (const name of [...ALWAYS_LOADED, ...[...NOTED_TOOLS.values()].flatMap((noted) => [...noted])]) expect(names.has(name), name).toBe(true);
     });
 
     it("keeps the canvas link on showWorkflow", () => {
