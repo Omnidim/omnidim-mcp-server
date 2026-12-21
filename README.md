@@ -40,6 +40,16 @@ codex mcp add omnidim --url https://mcp.omnidim.io/mcp
 | Cline | Add the server with `"type": "streamableHttp"`, then click **Authenticate** in the MCP Servers panel. [Steps](llms-install.md) |
 | Any other MCP client | Add `https://mcp.omnidim.io/mcp` as a remote server |
 
+## Let your coding assistant read the docs
+
+To answer questions from the docs with no sign-in, add Docs MCP too. It lets a coding assistant search the OmniDimension docs and API reference and find the right API call.
+
+```bash
+claude mcp add --transport http omnidim-docs https://docs.omnidim.io/mcp --scope user
+```
+
+For every other client, see the [Docs MCP guide](https://docs.omnidim.io/docs/mcp/docs-server).
+
 ## Try these prompts
 
 - "What agents do I have, and which phone numbers are attached to them?"
