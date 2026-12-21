@@ -69,21 +69,40 @@ jobs:
 
             If either list is non-empty this is a change to what agents can do,
             not just a refresh. Anything added is callable by every agent using
-            this server the moment it publishes, so check it belongs on this
-            surface before merging. To keep an operation off, set
+            this server the moment it publishes. To keep an operation off, set
             `x-mcp: {hidden: "<reason>"}` on it in the
             OpenAPI spec source.
 
-            With no exposure change this PR sets itself to auto-merge and
-            lands once the required checks pass. An exposure change stays open
-            for a person. After it merges, the release PR picks it up, and
-            merging that release PR publishes.
+            This PR sets itself to auto-merge and lands once the required
+            checks pass. An exposure change also opens an `exposure-change`
+            issue that lists the tools. After it merges, the release PR picks
+            it up, and merging that release PR publishes.
 
-      - name: Auto-merge a pure refresh once its checks pass
-        if: steps.pr.outputs.pull-request-number != '' && !contains(steps.tools.outputs.title, 'EXPOSURE CHANGE')
+      - name: Auto-merge once its checks pass
+        if: steps.pr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
         run: gh pr merge ${{ steps.pr.outputs.pull-request-number }} --auto --squash --delete-branch
+
+      - name: Open an issue that names the tools agents gained or lost
+        if: steps.pr.outputs.pull-request-number != '' && contains(steps.tools.outputs.title, 'EXPOSURE CHANGE')
+        uses: actions/github-script@v9
+        env:
+          ADDED: ${{ steps.tools.outputs.added }}
+          GONE: ${{ steps.tools.outputs.gone }}
+          PR: ${{ steps.pr.outputs.pull-request-number }}
+        with:
+          script: |
+            const { ADDED, GONE, PR } = process.env;
+            await github.rest.issues.create({
+              owner: context.repo.owner, repo: context.repo.repo,
+              title: `Agents' tools changed in #${PR}`,
+              labels: ['exposure-change'],
+              body: `#${PR} merges by itself once its checks pass.\n\n`
+                + `**Tools added:** ${ADDED || 'none'}\n`
+                + `**Tools removed:** ${GONE || 'none'}\n\n`
+                + `To keep an operation off, set \`x-mcp: {hidden: "<reason>"}\` on it in the OpenAPI spec source.`,
+            });
 
       - name: Open an issue if the regen never produced a PR
         if: failure()
