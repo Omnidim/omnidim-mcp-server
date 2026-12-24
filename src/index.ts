@@ -1430,6 +1430,22 @@ language, accent and gender. Other providers support pagination only.
     tags: ["Providers"],
     deprecated: false
   }],
+  ["listPhoneNumberProviders", {
+    name: "listPhoneNumberProviders",
+    description: `Every provider you can import a number from, with the fields each one
+needs, where to find them, and the setup to do first. Send those fields
+to \`POST /phone_number/import\` in an object with the provider's name.
+
+(Tags: Providers)`,
+    inputSchema: {"type":"object","properties":{}},
+    method: "get",
+    pathTemplate: "/providers/phone_numbers",
+    executionParameters: [],
+    requestBodyContentType: undefined,
+    securityRequirements: [{"BearerAuth":[]}],
+    tags: ["Providers"],
+    deprecated: false
+  }],
   ["listAllProviders", {
     name: "listAllProviders",
     description: `Comprehensive response with services and voices in one payload.

@@ -23,7 +23,7 @@ export const MERGE_GROUPS: Record<string, MergeGroup> = {
     "field": "action"
   },
   "listProviders": {
-    "description": "List the LLM, speech-to-text or text-to-speech providers your organization can use, or all of them with their voices.",
+    "description": "List the LLM, speech-to-text or text-to-speech providers your organization can use, or all of them with their voices. `phone_numbers` lists who you can import a phone number from, with the details each one needs.",
     "field": "type"
   },
   "whatsappConversationActions": {
@@ -194,6 +194,13 @@ export const MERGE_MEMBERS: Record<string, MergeMember> = {
     "tool": "listProviders",
     "actions": [
       "tts"
+    ],
+    "passes": false
+  },
+  "listPhoneNumberProviders": {
+    "tool": "listProviders",
+    "actions": [
+      "phone_numbers"
     ],
     "passes": false
   },
