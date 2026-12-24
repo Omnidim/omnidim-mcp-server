@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.38.0](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.37.3...v0.38.0) (2026-12-24)
+
+
+### Added
+
+* regenerate tools (EXPOSURE CHANGE: +1 -0) ([#223](https://github.com/Omnidim/omnidim-mcp-server/issues/223)) ([e78aae3](https://github.com/Omnidim/omnidim-mcp-server/commit/e78aae31fa6a3ea935241a703b9def68025bced0))
+
 ## [0.37.3](https://github.com/Omnidim/omnidim-mcp-server/compare/v0.37.2...v0.37.3) (2026-12-23)
 
 
