@@ -611,6 +611,13 @@ export const TOOL_MARKS: Record<string, ToolAnnotations> = {
     "idempotentHint": true,
     "openWorldHint": false
   },
+  "listPhoneNumberProviders": {
+    "title": "List phone number providers",
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
   "listPhoneNumbers": {
     "title": "List phone numbers",
     "readOnlyHint": true,
