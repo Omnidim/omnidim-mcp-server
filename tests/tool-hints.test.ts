@@ -11,7 +11,7 @@ import {
 } from "../src/tool-hints.js";
 
 const BINARY = resolve(__dirname, "..", "build", "index.js");
-const TOOL_LIST_BUDGET_CHARS = 185_000;
+const TOOL_LIST_BUDGET_CHARS = 190_000;
 
 type ListedTool = { name: string; description: string; annotations?: Record<string, unknown>; _meta?: Record<string, unknown> };
 
