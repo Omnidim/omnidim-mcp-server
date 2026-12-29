@@ -152,6 +152,13 @@ describe("strictPagination", () => {
   it("makes pagination integer >= 1", () => {
     expect(strictPagination('"pageno":{"type":"number","default":1}')).toBe('"pageno":{"type":"integer","minimum":1,"default":1}');
   });
+  it("reads the fields in any order", () => {
+    expect(strictPagination('"pageno":{"default":1,"description":"Page number.","type":"number"}'))
+      .toBe('"pageno":{"type":"integer","minimum":1,"default":1,"description":"Page number."}');
+  });
+  it("leaves another type alone", () => {
+    expect(strictPagination('"page":{"type":"string"}')).toBe('"page":{"type":"string"}');
+  });
   it("keeps a minimum the spec already set, so tsc sees one key", () => {
     const out = strictPagination('"pagesize":{"type":"number","minimum":1,"default":30,"maximum":150}');
     expect(out).toBe('"pagesize":{"type":"integer","minimum":1,"default":30,"maximum":150}');

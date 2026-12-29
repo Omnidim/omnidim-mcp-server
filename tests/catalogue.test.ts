@@ -5,6 +5,29 @@ import { describe, expect, it } from "vitest";
 
 const src = readFileSync(resolve(__dirname, "../src/index.ts"), "utf8");
 
+interface Schema {
+    type?: string;
+    description?: string;
+    required?: string[];
+    properties?: Record<string, Schema>;
+    items?: Schema;
+    allOf?: Schema[];
+}
+
+function inputSchemaOf(tool: string): Schema {
+    const entry = src.slice(src.indexOf(`["${tool}", {`));
+    const line = /^ +inputSchema: (\{.*\}),$/m.exec(entry);
+    if (!line) throw new Error(`${tool} has no input schema`);
+    return JSON.parse(line[1]);
+}
+
+function propertyNamed(schema: Schema, name: string): Schema | undefined {
+    const own = schema.properties?.[name];
+    if (own) return own;
+    const nested = [...Object.values(schema.properties ?? {}), ...(schema.allOf ?? [])];
+    return nested.map((child) => propertyNamed(child, name)).find(Boolean);
+}
+
 const EXCLUDED_TOOLS = [
     "listSimulations",
     "createSimulation",
@@ -66,9 +89,13 @@ describe("generated tool catalogue", () => {
     });
 
     it("documents createAgent's structured fields", () => {
-        expect(src).toContain('"context_breakdown":{"type":"array"');
-        expect(src).toContain('"required":["title","body"]');
-        expect(src).toContain('"timezone":{"type":"string","description":"IANA timezone');
+        const schema = inputSchemaOf("createAgent");
+        const sections = propertyNamed(schema, "context_breakdown");
+        expect(sections?.type).toBe("array");
+        expect(sections?.items?.required).toEqual(expect.arrayContaining(["title", "body"]));
+        const timezone = propertyNamed(schema, "timezone");
+        expect(timezone?.type).toBe("string");
+        expect(timezone?.description).toMatch(/^IANA timezone/);
     });
 
     it("keeps every declared version in step with the package version", () => {

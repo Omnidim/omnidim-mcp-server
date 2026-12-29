@@ -122,6 +122,9 @@ export function applyBriefs(spec) {
 }
 
 export function strictPagination(text) {
-  return text.replace(/"(pageno|pagesize|page|page_size)":\{"type":"number"([^{}]*)\}/g, (_m, name, rest) =>
-    `"${name}":{"type":"integer"${rest.includes('"minimum"') ? '' : ',"minimum":1'}${rest}}`);
+  return text.replace(/"(pageno|pagesize|page|page_size)":\{([^{}]*)\}/g, (whole, name, fields) => {
+    const rest = `,${fields}`.replace(',"type":"number"', '');
+    if (rest === `,${fields}`) return whole;
+    return `"${name}":{"type":"integer"${rest.includes('"minimum"') ? '' : ',"minimum":1'}${rest}}`;
+  });
 }
