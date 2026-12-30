@@ -7,6 +7,7 @@ import {
     ALWAYS_LOADED,
     CALLER_TEXT_NOTE,
     CONTACTS_AGREED_NOTE,
+    KEYS_STAY_OUT_NOTE,
     NOTED_TOOLS,
 } from "../src/tool-hints.js";
 
@@ -64,6 +65,11 @@ describe("tool hints in the served tools/list", () => {
     it("asks if the contacts agreed only on the bulk list tools", () => {
         const asking = tools.filter((t) => t.description.includes(CONTACTS_AGREED_NOTE)).map((t) => t.name);
         expect(asking.sort()).toEqual(["addBulkCallContacts", "addWhatsappCampaignContacts", "createBulkCall"]);
+    });
+
+    it("sends the user to the dashboard for keys on the custom API tools", () => {
+        const sending = tools.filter((t) => t.description.includes(KEYS_STAY_OUT_NOTE)).map((t) => t.name);
+        expect(sending.sort()).toEqual(["agentIntegrationActions", "createCustomApiIntegration"]);
     });
 
     it("serves every hinted tool, so a rename fails here", () => {
