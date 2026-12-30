@@ -1,4 +1,4 @@
 openapi_spec_url: https://docs.omnidim.io/openapi.yaml
-openapi_spec_hash: 9f649bbce3ee8b3032827fb933f80114f26ba214e6c88089501ccb0c4e001c5b
+openapi_spec_hash: 376becf0baefedb936d34beca5fdaad4917b9d67c98679479ca1ea7b0630671e
 configured_endpoints: 140
 generator: openapi-mcp-generator
